@@ -1,6 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { ServiceCard } from "@/components/ServiceCard";
+import { ContactForm } from "@/components/ContactForm";
 import { TrendingUp, Mic, Video, Camera, Sparkles, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import heroImage from "@/assets/hero-image.jpg";
 import podcastStudio from "@/assets/podcast-studio.jpg";
 import musicVideo from "@/assets/music-video.jpg";
@@ -8,6 +11,7 @@ import eventsShoot from "@/assets/events-shoot.jpg";
 import growthContent from "@/assets/growth-content.jpg";
 
 const Index = () => {
+  const { user, isAdmin } = useAuth();
   const services = [
     {
       title: "Growth-Led Content",
@@ -76,19 +80,20 @@ const Index = () => {
               </span>
             </div>
             <div className="hidden md:flex items-center gap-8">
-              <button onClick={() => scrollToSection('about')} className="text-foreground hover:text-primary transition-colors">
-                About
-              </button>
-              <button onClick={() => scrollToSection('services')} className="text-foreground hover:text-primary transition-colors">
-                Services
-              </button>
-              <button onClick={() => scrollToSection('contact')} className="text-foreground hover:text-primary transition-colors">
-                Contact
-              </button>
+              <button onClick={() => scrollToSection('about')} className="text-foreground hover:text-primary transition-colors">About</button>
+              <button onClick={() => scrollToSection('services')} className="text-foreground hover:text-primary transition-colors">Services</button>
+              <Link to="/portfolio" className="text-foreground hover:text-primary transition-colors">Portfolio</Link>
+              <Link to="/blog" className="text-foreground hover:text-primary transition-colors">Blog</Link>
+              <button onClick={() => scrollToSection('contact')} className="text-foreground hover:text-primary transition-colors">Contact</button>
             </div>
-            <Button onClick={() => scrollToSection('contact')} variant="hero" size="lg">
-              Let's Talk
-            </Button>
+            <div className="flex items-center gap-2">
+              {isAdmin && <Link to="/admin"><Button variant="outline" size="sm">Admin</Button></Link>}
+              {user ? (
+                <Button onClick={() => scrollToSection('contact')} variant="hero" size="lg">Let's Talk</Button>
+              ) : (
+                <Link to="/auth"><Button variant="hero" size="lg">Sign In</Button></Link>
+              )}
+            </div>
           </div>
         </div>
       </nav>
@@ -179,7 +184,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* Contact Section */}
       <section id="contact" className="py-24 bg-gradient-hero relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:30px_30px]" />
@@ -192,22 +197,7 @@ const Index = () => {
             <p className="text-xl text-primary-foreground/90">
               Let's bring your vision to life with content that truly vibes with your audience.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button 
-                variant="outline" 
-                size="lg"
-                className="bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground hover:bg-background/30"
-              >
-                Start Your Project
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg"
-                className="bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground hover:bg-background/30"
-              >
-                Schedule a Call
-              </Button>
-            </div>
+            <ContactForm />
           </div>
         </div>
       </section>
