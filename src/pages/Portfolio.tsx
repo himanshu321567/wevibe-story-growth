@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Sparkles, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { PageLayout } from "@/components/PageLayout";
+import { AnimatedSection } from "@/components/AnimatedSection";
+import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
 
 interface PortfolioProject {
   id: string;
@@ -13,9 +14,13 @@ interface PortfolioProject {
   client_name: string | null;
 }
 
+const categories = ["All", "Content", "Podcasts", "Music", "Events"];
+
 const Portfolio = () => {
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -30,51 +35,136 @@ const Portfolio = () => {
     fetchProjects();
   }, []);
 
+  const filtered = activeCategory === "All"
+    ? projects
+    : projects.filter((p) => p.category?.toLowerCase() === activeCategory.toLowerCase());
+
   return (
-    <div className="min-h-screen">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Sparkles className="w-8 h-8 text-primary" />
-            <span className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">We Vibe Media</span>
-          </Link>
-          <Link to="/"><Button variant="outline" size="sm" className="gap-2"><ArrowLeft className="w-4 h-4" /> Home</Button></Link>
-        </div>
-      </nav>
+    <PageLayout>
+      <section className="py-24 md:py-32">
+        <div className="container mx-auto px-4">
+          <AnimatedSection className="max-w-4xl mx-auto text-center space-y-6 mb-16">
+            <div className="inline-block glass rounded-full px-6 py-2 text-sm text-muted-foreground">
+              Our Work
+            </div>
+            <h1 className="text-5xl md:text-7xl font-bold">
+              Our <span className="gradient-text">Portfolio</span>
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Check out our latest projects and creative work.
+            </p>
+          </AnimatedSection>
 
-      <main className="pt-24 pb-16 container mx-auto px-4">
-        <div className="text-center mb-16 space-y-4">
-          <h1 className="text-4xl md:text-5xl font-bold">Our <span className="bg-gradient-primary bg-clip-text text-transparent">Portfolio</span></h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Check out our latest work and projects.</p>
-        </div>
-
-        {loading ? (
-          <div className="text-center text-muted-foreground">Loading projects...</div>
-        ) : projects.length === 0 ? (
-          <div className="text-center text-muted-foreground py-20">
-            <p className="text-xl">No projects yet. Stay tuned!</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects.map((project) => (
-              <div key={project.id} className="group rounded-xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-lg transition-all">
-                {project.image_url && (
-                  <div className="aspect-video overflow-hidden">
-                    <img src={project.image_url} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-                  </div>
-                )}
-                <div className="p-6 space-y-2">
-                  {project.category && <span className="text-xs font-medium text-primary uppercase tracking-wider">{project.category}</span>}
-                  <h3 className="text-xl font-bold">{project.title}</h3>
-                  {project.description && <p className="text-muted-foreground text-sm">{project.description}</p>}
-                  {project.client_name && <p className="text-xs text-muted-foreground">Client: {project.client_name}</p>}
-                </div>
-              </div>
+          {/* Category Filter */}
+          <AnimatedSection className="flex flex-wrap justify-center gap-3 mb-12">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
+                  activeCategory === cat
+                    ? "bg-primary text-primary-foreground"
+                    : "glass text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {cat}
+              </button>
             ))}
-          </div>
+          </AnimatedSection>
+
+          {loading ? (
+            <div className="text-center text-muted-foreground py-20">Loading projects...</div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center text-muted-foreground py-20">
+              <p className="text-xl">No projects yet. Stay tuned!</p>
+            </div>
+          ) : (
+            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatePresence>
+                {filtered.map((project) => (
+                  <motion.div
+                    key={project.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.3 }}
+                    onClick={() => setSelectedProject(project)}
+                    className="group glass rounded-xl overflow-hidden cursor-pointer hover:shadow-glow transition-all duration-500"
+                  >
+                    {project.image_url ? (
+                      <div className="aspect-video overflow-hidden">
+                        <img
+                          src={project.image_url}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          loading="lazy"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-video bg-gradient-hero opacity-20" />
+                    )}
+                    <div className="p-6 space-y-2">
+                      {project.category && (
+                        <span className="text-xs font-medium text-primary uppercase tracking-wider">{project.category}</span>
+                      )}
+                      <h3 className="text-xl font-bold">{project.title}</h3>
+                      {project.description && (
+                        <p className="text-muted-foreground text-sm line-clamp-2">{project.description}</p>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      {/* Project Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
+            onClick={() => setSelectedProject(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-strong rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+            >
+              {selectedProject.image_url && (
+                <img src={selectedProject.image_url} alt={selectedProject.title} className="w-full h-64 object-cover rounded-t-2xl" />
+              )}
+              <div className="p-8 space-y-4">
+                <div className="flex justify-between items-start">
+                  <div>
+                    {selectedProject.category && (
+                      <span className="text-xs font-medium text-primary uppercase tracking-wider">{selectedProject.category}</span>
+                    )}
+                    <h2 className="text-3xl font-bold mt-1">{selectedProject.title}</h2>
+                  </div>
+                  <button onClick={() => setSelectedProject(null)} className="glass rounded-full p-2 hover:bg-muted transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                {selectedProject.client_name && (
+                  <p className="text-sm text-muted-foreground">Client: {selectedProject.client_name}</p>
+                )}
+                {selectedProject.description && (
+                  <p className="text-muted-foreground leading-relaxed">{selectedProject.description}</p>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
         )}
-      </main>
-    </div>
+      </AnimatePresence>
+    </PageLayout>
   );
 };
 

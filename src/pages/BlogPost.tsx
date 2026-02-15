@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
+import { PageLayout } from "@/components/PageLayout";
+import { AnimatedSection } from "@/components/AnimatedSection";
 
 interface Post {
   id: string;
@@ -20,7 +22,6 @@ const BlogPost = () => {
 
   useEffect(() => {
     const fetchPost = async () => {
-      // Try slug first, then id
       let { data } = await supabase
         .from("blog_posts")
         .select("id, title, content, cover_image_url, created_at")
@@ -44,32 +45,27 @@ const BlogPost = () => {
     fetchPost();
   }, [slug]);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
-  if (!post) return <div className="min-h-screen flex items-center justify-center"><div className="text-center space-y-4"><h1 className="text-2xl font-bold">Post not found</h1><Link to="/blog"><Button>Back to Blog</Button></Link></div></div>;
+  if (loading) return <PageLayout><div className="min-h-[60vh] flex items-center justify-center text-muted-foreground">Loading...</div></PageLayout>;
+  if (!post) return <PageLayout><div className="min-h-[60vh] flex items-center justify-center"><div className="text-center space-y-4"><h1 className="text-2xl font-bold">Post not found</h1><Link to="/blog"><Button>Back to Blog</Button></Link></div></div></PageLayout>;
 
   return (
-    <div className="min-h-screen">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Sparkles className="w-8 h-8 text-primary" />
-            <span className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">We Vibe Media</span>
+    <PageLayout>
+      <article className="py-24 container mx-auto px-4 max-w-3xl">
+        <AnimatedSection>
+          <Link to="/blog" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
+            <ArrowLeft className="w-4 h-4" /> Back to Blog
           </Link>
-          <Link to="/blog"><Button variant="outline" size="sm" className="gap-2"><ArrowLeft className="w-4 h-4" /> Blog</Button></Link>
-        </div>
-      </nav>
-
-      <article className="pt-24 pb-16 container mx-auto px-4 max-w-3xl">
-        {post.cover_image_url && (
-          <img src={post.cover_image_url} alt={post.title} className="w-full rounded-xl mb-8 aspect-video object-cover" />
-        )}
-        <p className="text-sm text-muted-foreground mb-2">{format(new Date(post.created_at), "MMMM d, yyyy")}</p>
-        <h1 className="text-4xl md:text-5xl font-bold mb-8">{post.title}</h1>
-        <div className="prose prose-lg max-w-none text-foreground whitespace-pre-wrap">
-          {post.content}
-        </div>
+          {post.cover_image_url && (
+            <img src={post.cover_image_url} alt={post.title} className="w-full rounded-2xl mb-8 aspect-video object-cover" />
+          )}
+          <p className="text-sm text-muted-foreground mb-4">{format(new Date(post.created_at), "MMMM d, yyyy")}</p>
+          <h1 className="text-4xl md:text-5xl font-bold mb-8">{post.title}</h1>
+          <div className="prose prose-invert prose-lg max-w-none whitespace-pre-wrap text-muted-foreground">
+            {post.content}
+          </div>
+        </AnimatedSection>
       </article>
-    </div>
+    </PageLayout>
   );
 };
 
