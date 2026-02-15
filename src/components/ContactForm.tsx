@@ -10,15 +10,16 @@ import { Send } from "lucide-react";
 export const ContactForm = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim() || !email.trim() || !message.trim()) {
-      toast({ title: "Please fill all fields", variant: "destructive" });
+      toast({ title: "Please fill all required fields", variant: "destructive" });
       return;
     }
 
@@ -26,13 +27,19 @@ export const ContactForm = () => {
     try {
       const { error } = await supabase
         .from("contact_submissions")
-        .insert({ name: name.trim(), email: email.trim(), message: message.trim() });
+        .insert({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim() || null,
+          message: message.trim(),
+        });
 
       if (error) throw error;
 
       toast({ title: "Message sent!", description: "We'll get back to you soon." });
       setName("");
       setEmail("");
+      setPhone("");
       setMessage("");
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -42,10 +49,10 @@ export const ContactForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-lg mx-auto">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="contact-name" className="text-primary-foreground">Name</Label>
+          <Label htmlFor="contact-name">Name *</Label>
           <Input
             id="contact-name"
             value={name}
@@ -53,11 +60,10 @@ export const ContactForm = () => {
             placeholder="Your name"
             required
             maxLength={100}
-            className="bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/50"
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="contact-email" className="text-primary-foreground">Email</Label>
+          <Label htmlFor="contact-email">Email *</Label>
           <Input
             id="contact-email"
             type="email"
@@ -66,12 +72,22 @@ export const ContactForm = () => {
             placeholder="you@example.com"
             required
             maxLength={255}
-            className="bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/50"
           />
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="contact-message" className="text-primary-foreground">Message</Label>
+        <Label htmlFor="contact-phone">Phone</Label>
+        <Input
+          id="contact-phone"
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="+91 98765 43210"
+          maxLength={20}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="contact-message">Message *</Label>
         <Textarea
           id="contact-message"
           value={message}
@@ -80,10 +96,9 @@ export const ContactForm = () => {
           required
           maxLength={1000}
           rows={4}
-          className="bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/50"
         />
       </div>
-      <Button type="submit" disabled={loading} variant="outline" size="lg" className="w-full bg-background/20 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground hover:bg-background/30 gap-2">
+      <Button type="submit" disabled={loading} variant="hero" size="lg" className="w-full gap-2">
         <Send className="w-4 h-4" />
         {loading ? "Sending..." : "Send Message"}
       </Button>
