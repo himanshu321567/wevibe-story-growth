@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -16,6 +17,7 @@ const navLinks = [
 
 export const Navbar = () => {
   const { user, isAdmin } = useAuth();
+  const { data: settings } = useSiteSettings();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -40,7 +42,11 @@ export const Navbar = () => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
-            <Sparkles className="w-8 h-8 text-primary group-hover:rotate-12 transition-transform" />
+            {settings?.logo_url ? (
+              <img src={settings.logo_url} alt="We Vibe Media" className="h-8 w-auto" />
+            ) : (
+              <Sparkles className="w-8 h-8 text-primary group-hover:rotate-12 transition-transform" />
+            )}
             <span className="text-2xl font-bold gradient-text">We Vibe Media</span>
           </Link>
 

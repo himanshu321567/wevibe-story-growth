@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, Plus, Trash2, Eye, EyeOff, LogOut, ArrowLeft, Mail, MailOpen } from "lucide-react";
+import { Sparkles, Plus, Trash2, Eye, EyeOff, LogOut, ArrowLeft, Mail, MailOpen, Settings, Users, Briefcase, BookOpen, MessageSquare, Image } from "lucide-react";
 import { format } from "date-fns";
 
 const Admin = () => {
   const { user, isAdmin, loading, signOut } = useAuth();
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
@@ -32,7 +32,7 @@ const Admin = () => {
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-2">
               <Sparkles className="w-8 h-8 text-primary" />
-              <span className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">Admin</span>
+              <span className="text-2xl font-bold gradient-text">Admin CMS</span>
             </Link>
           </div>
           <div className="flex items-center gap-2">
@@ -43,18 +43,187 @@ const Admin = () => {
       </nav>
 
       <main className="pt-24 pb-16 container mx-auto px-4">
-        <Tabs defaultValue="portfolio" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
-            <TabsTrigger value="blog">Blog</TabsTrigger>
-            <TabsTrigger value="contacts">Contacts</TabsTrigger>
+        <Tabs defaultValue="settings" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 md:grid-cols-6">
+            <TabsTrigger value="settings" className="gap-1"><Settings className="w-3 h-3" /> Settings</TabsTrigger>
+            <TabsTrigger value="team" className="gap-1"><Users className="w-3 h-3" /> Team</TabsTrigger>
+            <TabsTrigger value="portfolio" className="gap-1"><Briefcase className="w-3 h-3" /> Portfolio</TabsTrigger>
+            <TabsTrigger value="clients" className="gap-1"><Image className="w-3 h-3" /> Clients</TabsTrigger>
+            <TabsTrigger value="blog" className="gap-1"><BookOpen className="w-3 h-3" /> Blog</TabsTrigger>
+            <TabsTrigger value="inbox" className="gap-1"><MessageSquare className="w-3 h-3" /> Inbox</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="settings"><SiteSettingsTab /></TabsContent>
+          <TabsContent value="team"><TeamTab /></TabsContent>
           <TabsContent value="portfolio"><PortfolioTab /></TabsContent>
+          <TabsContent value="clients"><ClientsTab /></TabsContent>
           <TabsContent value="blog"><BlogTab /></TabsContent>
-          <TabsContent value="contacts"><ContactsTab /></TabsContent>
+          <TabsContent value="inbox"><InboxTab /></TabsContent>
         </Tabs>
       </main>
+    </div>
+  );
+};
+
+// Site Settings Tab
+const SiteSettingsTab = () => {
+  const [settings, setSettings] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    supabase.from("site_settings").select("*").limit(1).maybeSingle().then(({ data }) => {
+      if (data) setSettings(data);
+    });
+  }, []);
+
+  const handleSave = async () => {
+    if (!settings) return;
+    setSaving(true);
+    const { error } = await supabase.from("site_settings").update({
+      logo_url: settings.logo_url, hero_title: settings.hero_title, hero_subtitle: settings.hero_subtitle,
+      hero_description: settings.hero_description, about_text: settings.about_text,
+      email: settings.email, phone: settings.phone, location: settings.location,
+      instagram_url: settings.instagram_url, youtube_url: settings.youtube_url,
+      linkedin_url: settings.linkedin_url, twitter_url: settings.twitter_url,
+    }).eq("id", settings.id);
+    setSaving(false);
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Settings saved!" });
+  };
+
+  if (!settings) return <p className="text-muted-foreground">Loading...</p>;
+
+  const Field = ({ label, field, type = "text", multiline = false }: { label: string; field: string; type?: string; multiline?: boolean }) => (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {multiline ? (
+        <Textarea value={settings[field] || ""} onChange={(e) => setSettings({ ...settings, [field]: e.target.value })} rows={3} />
+      ) : (
+        <Input type={type} value={settings[field] || ""} onChange={(e) => setSettings({ ...settings, [field]: e.target.value })} />
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <h2 className="text-2xl font-bold">Site Settings</h2>
+      <div className="bg-card p-6 rounded-xl border border-border space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">Hero Section</h3>
+        <Field label="Logo URL" field="logo_url" />
+        <Field label="Hero Title" field="hero_title" />
+        <Field label="Hero Subtitle" field="hero_subtitle" />
+        <Field label="Hero Description" field="hero_description" multiline />
+        <Field label="About Text" field="about_text" multiline />
+      </div>
+      <div className="bg-card p-6 rounded-xl border border-border space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">Contact Info</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Email" field="email" type="email" />
+          <Field label="Phone" field="phone" />
+          <Field label="Location" field="location" />
+        </div>
+      </div>
+      <div className="bg-card p-6 rounded-xl border border-border space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">Social Links</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Instagram" field="instagram_url" />
+          <Field label="YouTube" field="youtube_url" />
+          <Field label="LinkedIn" field="linkedin_url" />
+          <Field label="Twitter" field="twitter_url" />
+        </div>
+      </div>
+      <Button onClick={handleSave} disabled={saving} variant="hero">{saving ? "Saving..." : "Save Settings"}</Button>
+    </div>
+  );
+};
+
+// Team Tab
+const TeamTab = () => {
+  const [members, setMembers] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [isFounder, setIsFounder] = useState(false);
+  const [order, setOrder] = useState(0);
+  const { toast } = useToast();
+
+  const fetch = async () => {
+    const { data } = await supabase.from("team_members").select("*").order("display_order");
+    setMembers(data || []);
+  };
+
+  useEffect(() => { fetch(); }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { error } = await supabase.from("team_members").insert({
+      name: name.trim(), role: role.trim(), photo_url: photoUrl.trim() || null,
+      is_founder: isFounder, display_order: order,
+    });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Team member added!" });
+    setName(""); setRole(""); setPhotoUrl(""); setIsFounder(false); setOrder(0);
+    setShowForm(false);
+    fetch();
+  };
+
+  const togglePublish = async (id: string, published: boolean) => {
+    await supabase.from("team_members").update({ is_published: !published }).eq("id", id);
+    fetch();
+  };
+
+  const deleteMember = async (id: string) => {
+    await supabase.from("team_members").delete().eq("id", id);
+    fetch();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Team Management</h2>
+        <Button onClick={() => setShowForm(!showForm)} className="gap-2"><Plus className="w-4 h-4" /> Add Member</Button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleCreate} className="bg-card p-6 rounded-xl border border-border space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2"><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
+            <div className="space-y-2"><Label>Role</Label><Input value={role} onChange={(e) => setRole(e.target.value)} required placeholder="e.g. Creative Director" /></div>
+            <div className="space-y-2"><Label>Photo URL</Label><Input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://..." /></div>
+            <div className="space-y-2"><Label>Display Order</Label><Input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} /></div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Switch checked={isFounder} onCheckedChange={setIsFounder} />
+            <Label>Is Founder (highlighted on Home & About pages)</Label>
+          </div>
+          <Button type="submit">Save Member</Button>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {members.map((m) => (
+          <div key={m.id} className={`flex items-center justify-between p-4 bg-card rounded-lg border ${m.is_founder ? "border-primary/40" : "border-border"}`}>
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full overflow-hidden bg-muted flex-shrink-0">
+                {m.photo_url ? <img src={m.photo_url} alt={m.name} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gradient-hero flex items-center justify-center font-bold text-primary-foreground">{m.name.charAt(0)}</div>}
+              </div>
+              <div>
+                <h3 className="font-semibold">{m.name} {m.is_founder && <span className="text-xs text-primary ml-2">★ Founder</span>}</h3>
+                <p className="text-sm text-muted-foreground">{m.role}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => togglePublish(m.id, m.is_published)}>
+                {m.is_published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => deleteMember(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+            </div>
+          </div>
+        ))}
+        {members.length === 0 && <p className="text-muted-foreground text-center py-8">No team members yet. Add yourself as Founder!</p>}
+      </div>
     </div>
   );
 };
@@ -111,12 +280,12 @@ const PortfolioTab = () => {
       {showForm && (
         <form onSubmit={handleCreate} className="bg-card p-6 rounded-xl border border-border space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} /></div>
-            <div className="space-y-2"><Label>Category</Label><Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Music Video" maxLength={100} /></div>
-            <div className="space-y-2"><Label>Image URL</Label><Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." maxLength={500} /></div>
-            <div className="space-y-2"><Label>Client Name</Label><Input value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={100} /></div>
+            <div className="space-y-2"><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+            <div className="space-y-2"><Label>Category</Label><Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Content / Podcasts / Music / Events" /></div>
+            <div className="space-y-2"><Label>Image URL</Label><Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." /></div>
+            <div className="space-y-2"><Label>Client Name</Label><Input value={clientName} onChange={(e) => setClientName(e.target.value)} /></div>
           </div>
-          <div className="space-y-2"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} /></div>
+          <div className="space-y-2"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <Button type="submit">Save Project</Button>
         </form>
       )}
@@ -137,6 +306,83 @@ const PortfolioTab = () => {
           </div>
         ))}
         {projects.length === 0 && <p className="text-muted-foreground text-center py-8">No projects yet.</p>}
+      </div>
+    </div>
+  );
+};
+
+// Clients Tab
+const ClientsTab = () => {
+  const [clients, setClients] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [order, setOrder] = useState(0);
+  const { toast } = useToast();
+
+  const fetchClients = async () => {
+    const { data } = await supabase.from("clients").select("*").order("display_order");
+    setClients(data || []);
+  };
+
+  useEffect(() => { fetchClients(); }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { error } = await supabase.from("clients").insert({
+      name: name.trim(), logo_url: logoUrl.trim() || null, display_order: order,
+    });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Client added!" });
+    setName(""); setLogoUrl(""); setOrder(0);
+    setShowForm(false);
+    fetchClients();
+  };
+
+  const togglePublish = async (id: string, published: boolean) => {
+    await supabase.from("clients").update({ is_published: !published }).eq("id", id);
+    fetchClients();
+  };
+
+  const deleteClient = async (id: string) => {
+    await supabase.from("clients").delete().eq("id", id);
+    fetchClients();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Clients</h2>
+        <Button onClick={() => setShowForm(!showForm)} className="gap-2"><Plus className="w-4 h-4" /> Add Client</Button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleCreate} className="bg-card p-6 rounded-xl border border-border space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2"><Label>Client Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
+            <div className="space-y-2"><Label>Logo URL</Label><Input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." /></div>
+            <div className="space-y-2"><Label>Display Order</Label><Input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} /></div>
+          </div>
+          <Button type="submit">Save Client</Button>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {clients.map((c) => (
+          <div key={c.id} className="flex items-center justify-between p-4 bg-card rounded-lg border border-border">
+            <div className="flex items-center gap-4">
+              {c.logo_url && <img src={c.logo_url} alt={c.name} className="h-8 w-auto" />}
+              <h3 className="font-semibold">{c.name}</h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => togglePublish(c.id, c.is_published)}>
+                {c.is_published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => deleteClient(c.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+            </div>
+          </div>
+        ))}
+        {clients.length === 0 && <p className="text-muted-foreground text-center py-8">No clients yet.</p>}
       </div>
     </div>
   );
@@ -195,10 +441,10 @@ const BlogTab = () => {
       {showForm && (
         <form onSubmit={handleCreate} className="bg-card p-6 rounded-xl border border-border space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} /></div>
-            <div className="space-y-2"><Label>Slug</Label><Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="auto-generated" maxLength={200} /></div>
-            <div className="space-y-2"><Label>Cover Image URL</Label><Input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} maxLength={500} /></div>
-            <div className="space-y-2"><Label>Excerpt</Label><Input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} maxLength={300} /></div>
+            <div className="space-y-2"><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+            <div className="space-y-2"><Label>Slug</Label><Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="auto-generated" /></div>
+            <div className="space-y-2"><Label>Cover Image URL</Label><Input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} /></div>
+            <div className="space-y-2"><Label>Excerpt</Label><Input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} /></div>
           </div>
           <div className="space-y-2"><Label>Content</Label><Textarea value={content} onChange={(e) => setContent(e.target.value)} rows={10} /></div>
           <Button type="submit">Save Post</Button>
@@ -226,8 +472,8 @@ const BlogTab = () => {
   );
 };
 
-// Contacts Tab
-const ContactsTab = () => {
+// Inbox Tab
+const InboxTab = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
 
   const fetchSubmissions = async () => {
@@ -247,9 +493,16 @@ const ContactsTab = () => {
     fetchSubmissions();
   };
 
+  const unreadCount = submissions.filter((s) => !s.is_read).length;
+
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Contact Submissions</h2>
+      <div className="flex items-center gap-3">
+        <h2 className="text-2xl font-bold">Inbox</h2>
+        {unreadCount > 0 && (
+          <span className="bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full">{unreadCount} new</span>
+        )}
+      </div>
       <div className="space-y-3">
         {submissions.map((s) => (
           <div key={s.id} className={`p-4 bg-card rounded-lg border border-border ${!s.is_read ? "border-l-4 border-l-primary" : ""}`}>
@@ -258,6 +511,7 @@ const ContactsTab = () => {
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold">{s.name}</h3>
                   <span className="text-sm text-muted-foreground">({s.email})</span>
+                  {s.phone && <span className="text-sm text-muted-foreground">• {s.phone}</span>}
                 </div>
                 <p className="text-sm text-foreground">{s.message}</p>
                 <p className="text-xs text-muted-foreground">{format(new Date(s.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
