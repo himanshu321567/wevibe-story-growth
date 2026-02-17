@@ -1,11 +1,16 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { PageLayout } from "@/components/PageLayout";
-import { ContactForm } from "@/components/ContactForm";
+import { Card3D } from "@/components/Card3D";
+import { FloatingElements } from "@/components/FloatingElements";
+import { ClientMarquee } from "@/components/ClientMarquee";
 import { Link } from "react-router-dom";
-import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { useSiteSettings } from "@/hooks/use-site-settings";
+import { useTeam } from "@/hooks/use-team";
+import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-image.jpg";
 import growthContent from "@/assets/growth-content.jpg";
 import podcastStudio from "@/assets/podcast-studio.jpg";
@@ -35,6 +40,15 @@ const stats = [
 
 const Index = () => {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const { data: settings } = useSiteSettings();
+  const { data: team } = useTeam();
+  const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+  const founder = team?.find((m) => m.is_founder);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -43,106 +57,137 @@ const Index = () => {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    supabase
+      .from("portfolio_projects")
+      .select("id, title, category, image_url")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .limit(6)
+      .then(({ data }) => setPortfolioPreview(data || []));
+  }, []);
+
   return (
     <PageLayout>
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
+      {/* Hero Section with Parallax */}
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <FloatingElements />
+        <motion.div style={{ y: heroY }} className="absolute inset-0 z-0">
           <img src={heroImage} alt="We Vibe Media creative studio" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+        </motion.div>
 
-        <div className="container mx-auto px-4 relative z-10 text-center">
+        <motion.div style={{ opacity: heroOpacity }} className="container mx-auto px-4 relative z-10 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-4xl mx-auto space-y-8"
+            initial={{ opacity: 0, y: 50, rotateX: 15 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-5xl mx-auto space-y-8"
+            style={{ perspective: 1000 }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="inline-block glass rounded-full px-6 py-2 text-sm text-muted-foreground"
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="inline-block glass rounded-full px-6 py-2 text-sm text-muted-foreground border border-primary/20"
             >
+              <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse mr-2" />
               ✨ Storytelling & Digital Growth Agency
             </motion.div>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.1]">
-              We Vibe Media —{" "}
-              <span className="gradient-text">Stories that grow creators & brands</span>
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05]">
+              {settings?.hero_title || "We Vibe Media"} —{" "}
+              <span className="gradient-text">{settings?.hero_subtitle || "Stories that grow creators & brands"}</span>
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              We craft content that resonates, engages, and drives real growth for creators and brands.
+              {settings?.hero_description || "We craft content that resonates, engages, and drives real growth."}
             </p>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
+              transition={{ delay: 0.6, duration: 0.6 }}
               className="flex flex-col sm:flex-row gap-4 justify-center items-center"
             >
               <Link to="/services">
-                <Button variant="hero" size="lg" className="gap-2 text-base px-8">
+                <Button variant="hero" size="lg" className="gap-2 text-base px-8 relative overflow-hidden group">
+                  <span className="absolute inset-0 bg-gradient-to-r from-primary/0 via-white/20 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
                   Explore Services <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
               <Link to="/contact">
-                <Button variant="outline" size="lg" className="gap-2 text-base px-8">
+                <Button variant="outline" size="lg" className="gap-2 text-base px-8 border-primary/30 hover:border-primary/60 hover:shadow-[0_0_20px_hsl(var(--primary)/0.2)]">
                   Work With Us
                 </Button>
               </Link>
             </motion.div>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
         >
-          <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
+          <div className="w-6 h-10 rounded-full border-2 border-primary/30 flex justify-center pt-2">
             <div className="w-1 h-2 rounded-full bg-primary" />
           </div>
         </motion.div>
       </section>
 
       {/* Stats Section */}
-      <section className="py-20 border-b border-border/50">
+      <section className="py-20 border-b border-border/50 relative">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, i) => (
               <AnimatedSection key={i} delay={i * 0.1} className="text-center">
-                <div className="text-4xl md:text-5xl font-bold gradient-text">{stat.value}</div>
-                <div className="text-sm text-muted-foreground mt-2">{stat.label}</div>
+                <motion.div whileHover={{ scale: 1.05, y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+                  <div className="text-4xl md:text-5xl font-bold gradient-text">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground mt-2">{stat.label}</div>
+                </motion.div>
               </AnimatedSection>
             ))}
           </div>
         </div>
       </section>
 
-      {/* About Preview */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <AnimatedSection className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-4xl md:text-5xl font-bold">
-              Storytelling Meets <span className="gradient-text">Digital Growth</span>
-            </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              At We Vibe Media, we don't just create content – we craft stories that resonate, engage, and drive real growth.
-              From helping creators build their audience to producing high-quality podcasts and music videos, we're your
-              creative partner in the digital world.
-            </p>
-            <Link to="/about">
-              <Button variant="outline" className="gap-2 mt-4">
-                Learn More About Us <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </AnimatedSection>
-        </div>
-      </section>
+      {/* Founder Spotlight */}
+      {founder && (
+        <section className="py-24 relative">
+          <FloatingElements />
+          <div className="container mx-auto px-4 relative z-10">
+            <AnimatedSection className="max-w-4xl mx-auto">
+              <Card3D className="group">
+                <div className="glass rounded-2xl p-8 md:p-12 border border-primary/20 flex flex-col md:flex-row items-center gap-8">
+                  <div className="relative">
+                    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_40px_hsl(var(--primary)/0.3)]">
+                      {founder.photo_url ? (
+                        <img src={founder.photo_url} alt={founder.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-4xl font-bold text-primary-foreground">
+                          {founder.name.charAt(0)}
+                        </div>
+                      )}
+                    </div>
+                    <div className="absolute -top-2 -right-2 glass rounded-full p-2 border border-primary/40">
+                      <Crown className="w-5 h-5 text-primary" />
+                    </div>
+                  </div>
+                  <div className="text-center md:text-left space-y-3">
+                    <div className="text-xs font-semibold text-primary uppercase tracking-[0.2em]">Founder</div>
+                    <h3 className="text-3xl font-bold">{founder.name}</h3>
+                    <p className="text-muted-foreground text-lg">{founder.role}</p>
+                  </div>
+                </div>
+              </Card3D>
+            </AnimatedSection>
+          </div>
+        </section>
+      )}
 
       {/* Services Preview */}
-      <section className="py-24 bg-gradient-subtle">
-        <div className="container mx-auto px-4">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-subtle" />
+        <FloatingElements />
+        <div className="container mx-auto px-4 relative z-10">
           <AnimatedSection className="text-center mb-16 space-y-4">
             <h2 className="text-4xl md:text-5xl font-bold">What We Do</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -152,21 +197,23 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {services.map((service, i) => (
               <AnimatedSection key={i} delay={i * 0.1}>
-                <div className="group glass rounded-xl overflow-hidden hover:shadow-glow transition-all duration-500">
-                  <div className="relative h-48 overflow-hidden">
-                    <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-                    <div className="absolute bottom-4 left-4 flex items-center gap-3">
-                      <div className="glass rounded-lg p-2.5">
-                        <service.icon className="w-5 h-5 text-primary" />
+                <Card3D className="group h-full">
+                  <div className="glass rounded-xl overflow-hidden hover:shadow-[0_0_30px_hsl(var(--primary)/0.15)] transition-all duration-500 h-full border border-border/50 hover:border-primary/30">
+                    <div className="relative h-48 overflow-hidden">
+                      <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                      <div className="absolute bottom-4 left-4 flex items-center gap-3">
+                        <div className="glass rounded-lg p-2.5 border border-primary/20">
+                          <service.icon className="w-5 h-5 text-primary" />
+                        </div>
+                        <h3 className="text-xl font-bold">{service.title}</h3>
                       </div>
-                      <h3 className="text-xl font-bold">{service.title}</h3>
+                    </div>
+                    <div className="p-6">
+                      <p className="text-muted-foreground">{service.description}</p>
                     </div>
                   </div>
-                  <div className="p-6">
-                    <p className="text-muted-foreground">{service.description}</p>
-                  </div>
-                </div>
+                </Card3D>
               </AnimatedSection>
             ))}
           </div>
@@ -180,55 +227,125 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Portfolio Preview */}
-      <section className="py-24">
+      {/* Team Preview */}
+      {team && team.length > 0 && (
+        <section className="py-24">
+          <div className="container mx-auto px-4">
+            <AnimatedSection className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">The <span className="gradient-text">Team</span></h2>
+            </AnimatedSection>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
+              {team.filter((m) => !m.is_founder).slice(0, 4).map((member, i) => (
+                <AnimatedSection key={member.id} delay={i * 0.1}>
+                  <Card3D className="group">
+                    <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/50 hover:border-primary/30 transition-all duration-500">
+                      <div className="w-20 h-20 rounded-full mx-auto overflow-hidden border border-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.1)]">
+                        {member.photo_url ? (
+                          <img src={member.photo_url} alt={member.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-2xl font-bold text-primary-foreground">
+                            {member.name.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-semibold">{member.name}</h3>
+                        <p className="text-xs text-muted-foreground">{member.role}</p>
+                      </div>
+                    </div>
+                  </Card3D>
+                </AnimatedSection>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Client Marquee */}
+      <section className="py-12 border-y border-border/30">
         <div className="container mx-auto px-4">
-          <AnimatedSection className="text-center mb-16 space-y-4">
-            <h2 className="text-4xl md:text-5xl font-bold">Featured <span className="gradient-text">Work</span></h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">A glimpse at projects we're proud of.</p>
+          <AnimatedSection className="text-center mb-8">
+            <p className="text-sm text-muted-foreground uppercase tracking-[0.2em]">Trusted By</p>
           </AnimatedSection>
-          <AnimatedSection className="text-center">
-            <Link to="/portfolio">
-              <Button variant="outline" size="lg" className="gap-2">
-                View Full Portfolio <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </AnimatedSection>
+          <ClientMarquee />
         </div>
       </section>
 
+      {/* Portfolio Preview */}
+      {portfolioPreview.length > 0 && (
+        <section className="py-24 relative overflow-hidden">
+          <FloatingElements />
+          <div className="container mx-auto px-4 relative z-10">
+            <AnimatedSection className="text-center mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-bold">Featured <span className="gradient-text">Work</span></h2>
+            </AnimatedSection>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {portfolioPreview.map((project, i) => (
+                <AnimatedSection key={project.id} delay={i * 0.1}>
+                  <Card3D className="group">
+                    <div className="glass rounded-xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-500">
+                      {project.image_url ? (
+                        <div className="aspect-video overflow-hidden">
+                          <img src={project.image_url} alt={project.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                        </div>
+                      ) : (
+                        <div className="aspect-video bg-gradient-hero opacity-20" />
+                      )}
+                      <div className="p-5">
+                        {project.category && <span className="text-xs font-medium text-primary uppercase tracking-wider">{project.category}</span>}
+                        <h3 className="text-lg font-bold mt-1">{project.title}</h3>
+                      </div>
+                    </div>
+                  </Card3D>
+                </AnimatedSection>
+              ))}
+            </div>
+            <AnimatedSection className="text-center mt-12">
+              <Link to="/portfolio">
+                <Button variant="outline" size="lg" className="gap-2 border-primary/30 hover:border-primary/60">
+                  View Full Portfolio <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </AnimatedSection>
+          </div>
+        </section>
+      )}
+
       {/* Testimonials */}
-      <section className="py-24 bg-gradient-subtle overflow-hidden">
-        <div className="container mx-auto px-4">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-subtle" />
+        <div className="container mx-auto px-4 relative z-10">
           <AnimatedSection className="text-center mb-16 space-y-4">
             <h2 className="text-4xl md:text-5xl font-bold">What People <span className="gradient-text">Say</span></h2>
           </AnimatedSection>
           <div className="max-w-2xl mx-auto relative">
-            <motion.div
-              key={currentTestimonial}
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              transition={{ duration: 0.4 }}
-              className="glass rounded-2xl p-8 md:p-12 text-center"
-            >
-              <div className="flex justify-center gap-1 mb-6">
-                {Array.from({ length: testimonials[currentTestimonial].rating }).map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-primary text-primary" />
-                ))}
-              </div>
-              <p className="text-lg md:text-xl text-foreground mb-6 leading-relaxed italic">
-                "{testimonials[currentTestimonial].text}"
-              </p>
-              <div>
-                <p className="font-semibold text-foreground">{testimonials[currentTestimonial].name}</p>
-                <p className="text-sm text-muted-foreground">{testimonials[currentTestimonial].role}</p>
-              </div>
-            </motion.div>
+            <Card3D className="group">
+              <motion.div
+                key={currentTestimonial}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.4 }}
+                className="glass rounded-2xl p-8 md:p-12 text-center border border-border/50"
+              >
+                <div className="flex justify-center gap-1 mb-6">
+                  {Array.from({ length: testimonials[currentTestimonial].rating }).map((_, i) => (
+                    <Star key={i} className="w-5 h-5 fill-primary text-primary" />
+                  ))}
+                </div>
+                <p className="text-lg md:text-xl text-foreground mb-6 leading-relaxed italic">
+                  "{testimonials[currentTestimonial].text}"
+                </p>
+                <div>
+                  <p className="font-semibold text-foreground">{testimonials[currentTestimonial].name}</p>
+                  <p className="text-sm text-muted-foreground">{testimonials[currentTestimonial].role}</p>
+                </div>
+              </motion.div>
+            </Card3D>
             <div className="flex justify-center gap-3 mt-8">
               <button
                 onClick={() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
-                className="glass rounded-full p-2 hover:bg-primary/10 transition-colors"
+                className="glass rounded-full p-2 hover:bg-primary/10 transition-colors border border-border/50"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -236,12 +353,12 @@ const Index = () => {
                 <button
                   key={i}
                   onClick={() => setCurrentTestimonial(i)}
-                  className={`w-2 h-2 rounded-full transition-colors ${i === currentTestimonial ? "bg-primary" : "bg-muted-foreground/30"}`}
+                  className={`w-2 h-2 rounded-full transition-all ${i === currentTestimonial ? "bg-primary w-6" : "bg-muted-foreground/30"}`}
                 />
               ))}
               <button
                 onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}
-                className="glass rounded-full p-2 hover:bg-primary/10 transition-colors"
+                className="glass rounded-full p-2 hover:bg-primary/10 transition-colors border border-border/50"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -252,10 +369,8 @@ const Index = () => {
 
       {/* CTA */}
       <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-10" />
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.08)_1px,transparent_1px)] bg-[length:30px_30px]" />
-        </div>
+        <div className="absolute inset-0 bg-gradient-hero opacity-5" />
+        <FloatingElements />
         <div className="container mx-auto px-4 relative z-10">
           <AnimatedSection className="max-w-3xl mx-auto text-center space-y-8">
             <h2 className="text-4xl md:text-5xl font-bold">
@@ -265,7 +380,8 @@ const Index = () => {
               Let's bring your vision to life with content that truly vibes with your audience.
             </p>
             <Link to="/contact">
-              <Button variant="hero" size="lg" className="gap-2 text-base px-10">
+              <Button variant="hero" size="lg" className="gap-2 text-base px-10 relative overflow-hidden group">
+                <span className="absolute inset-0 bg-gradient-to-r from-primary/0 via-white/20 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
                 Work With Us <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>

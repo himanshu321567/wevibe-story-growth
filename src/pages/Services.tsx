@@ -1,5 +1,7 @@
 import { PageLayout } from "@/components/PageLayout";
 import { AnimatedSection } from "@/components/AnimatedSection";
+import { Card3D } from "@/components/Card3D";
+import { FloatingElements } from "@/components/FloatingElements";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { TrendingUp, Mic, Video, Camera, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -14,58 +16,39 @@ const services = [
     description: "Strategic content planning & execution that drives real results. We help creators grow from 0 to 100K+ followers.",
     icon: TrendingUp,
     image: growthContent,
-    features: [
-      "Strategic content planning & execution",
-      "Creator growth from 0 to 100K+",
-      "IP & series development",
-      "College fest & visibility campaigns",
-    ],
+    features: ["Strategic content planning & execution", "Creator growth from 0 to 100K+", "IP & series development", "College fest & visibility campaigns"],
   },
   {
     title: "Podcast Production",
     description: "End-to-end podcast support that brings your voice to life with professional quality.",
     icon: Mic,
     image: podcastStudio,
-    features: [
-      "Scripting and creative direction",
-      "Professional recording & editing",
-      "Publishing and distribution",
-      "Complete tech setup & handling",
-    ],
+    features: ["Scripting and creative direction", "Professional recording & editing", "Publishing and distribution", "Complete tech setup & handling"],
   },
   {
     title: "Music Videos",
     description: "High-quality cinematic shoots with mood-based visual storytelling that captures the perfect vibe.",
     icon: Video,
     image: musicVideo,
-    features: [
-      "Cinematic shoots with pro equipment",
-      "Mood-based creative direction",
-      "Support for independent artists",
-      "Strong visual storytelling focus",
-    ],
+    features: ["Cinematic shoots with pro equipment", "Mood-based creative direction", "Support for independent artists", "Strong visual storytelling focus"],
   },
   {
     title: "Events & Shoots",
     description: "Coverage that sparks engagement and captures the energy of your events.",
     icon: Camera,
     image: eventsShoot,
-    features: [
-      "Creator & community event coverage",
-      "College fest documentation",
-      "Engagement-focused visual content",
-      "Professional event photography",
-    ],
+    features: ["Creator & community event coverage", "College fest documentation", "Engagement-focused visual content", "Professional event photography"],
   },
 ];
 
 const Services = () => {
   return (
     <PageLayout>
-      <section className="py-24 md:py-32">
-        <div className="container mx-auto px-4">
+      <section className="py-24 md:py-32 relative overflow-hidden">
+        <FloatingElements />
+        <div className="container mx-auto px-4 relative z-10">
           <AnimatedSection className="max-w-4xl mx-auto text-center space-y-6 mb-20">
-            <div className="inline-block glass rounded-full px-6 py-2 text-sm text-muted-foreground">
+            <div className="inline-block glass rounded-full px-6 py-2 text-sm text-muted-foreground border border-primary/20">
               What We Offer
             </div>
             <h1 className="text-5xl md:text-7xl font-bold leading-tight">
@@ -81,20 +64,17 @@ const Services = () => {
               <AnimatedSection key={i}>
                 <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8 items-center ${i % 2 === 1 ? "lg:flex-row-reverse" : ""}`}>
                   <div className={`${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                    <div className="glass rounded-2xl overflow-hidden group">
-                      <div className="relative h-72 md:h-96 overflow-hidden">
-                        <img
-                          src={service.image}
-                          alt={service.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+                    <Card3D className="group">
+                      <div className="glass rounded-2xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-500">
+                        <div className="relative h-72 md:h-96 overflow-hidden">
+                          <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+                        </div>
                       </div>
-                    </div>
+                    </Card3D>
                   </div>
                   <div className={`space-y-6 ${i % 2 === 1 ? "lg:order-1" : ""}`}>
-                    <div className="glass rounded-lg p-3 w-fit">
+                    <div className="glass rounded-lg p-3 w-fit border border-primary/20">
                       <service.icon className="w-7 h-7 text-primary" />
                     </div>
                     <h2 className="text-3xl md:text-4xl font-bold">{service.title}</h2>
@@ -115,9 +95,9 @@ const Services = () => {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 bg-gradient-subtle">
-        <div className="container mx-auto px-4 text-center">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-subtle" />
+        <div className="container mx-auto px-4 text-center relative z-10">
           <AnimatedSection className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-bold">
               Ready to <span className="gradient-text">get started?</span>
