@@ -1,12 +1,21 @@
 import { motion } from "framer-motion";
 import { useClients } from "@/hooks/use-clients";
 
+const placeholderClients = [
+  { id: "p1", name: "Studio Alpha" },
+  { id: "p2", name: "Vibe Records" },
+  { id: "p3", name: "Pixel Works" },
+  { id: "p4", name: "SoundWave" },
+  { id: "p5", name: "BrandForge" },
+  { id: "p6", name: "CreatorHub" },
+];
+
 export const ClientMarquee = () => {
   const { data: clients } = useClients();
 
-  if (!clients || clients.length === 0) return null;
-
-  const doubled = [...clients, ...clients];
+  const items = clients && clients.length > 0 ? clients : placeholderClients;
+  const isPlaceholder = !clients || clients.length === 0;
+  const doubled = [...items, ...items];
 
   return (
     <div className="overflow-hidden py-8">
@@ -16,9 +25,12 @@ export const ClientMarquee = () => {
         className="flex gap-16 items-center whitespace-nowrap"
       >
         {doubled.map((client, i) => (
-          <div key={`${client.id}-${i}`} className="flex-shrink-0 flex items-center gap-3 opacity-50 hover:opacity-100 transition-opacity">
-            {client.logo_url ? (
-              <img src={client.logo_url} alt={client.name} className="h-10 w-auto object-contain" />
+          <div
+            key={`${client.id}-${i}`}
+            className={`flex-shrink-0 flex items-center gap-3 transition-opacity ${isPlaceholder ? "opacity-20" : "opacity-50 hover:opacity-100"}`}
+          >
+            {"logo_url" in client && (client as any).logo_url ? (
+              <img src={(client as any).logo_url} alt={client.name} className="h-10 w-auto object-contain" />
             ) : (
               <span className="text-lg font-semibold text-muted-foreground tracking-wide">{client.name}</span>
             )}

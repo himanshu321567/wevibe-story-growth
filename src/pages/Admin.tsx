@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, Plus, Trash2, Eye, EyeOff, LogOut, ArrowLeft, Mail, MailOpen, Settings, Users, Briefcase, BookOpen, MessageSquare, Image } from "lucide-react";
+import { Sparkles, Plus, Trash2, Eye, EyeOff, LogOut, ArrowLeft, Mail, MailOpen, Settings, Users, Briefcase, BookOpen, MessageSquare, Image, Palette, Star } from "lucide-react";
 import { format } from "date-fns";
 
 const Admin = () => {
@@ -43,24 +43,79 @@ const Admin = () => {
       </nav>
 
       <main className="pt-24 pb-16 container mx-auto px-4">
-        <Tabs defaultValue="settings" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 md:grid-cols-6">
+        <Tabs defaultValue="branding" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 md:grid-cols-8">
+            <TabsTrigger value="branding" className="gap-1"><Palette className="w-3 h-3" /> Branding</TabsTrigger>
             <TabsTrigger value="settings" className="gap-1"><Settings className="w-3 h-3" /> Settings</TabsTrigger>
             <TabsTrigger value="team" className="gap-1"><Users className="w-3 h-3" /> Team</TabsTrigger>
             <TabsTrigger value="portfolio" className="gap-1"><Briefcase className="w-3 h-3" /> Portfolio</TabsTrigger>
             <TabsTrigger value="clients" className="gap-1"><Image className="w-3 h-3" /> Clients</TabsTrigger>
+            <TabsTrigger value="testimonials" className="gap-1"><Star className="w-3 h-3" /> Reviews</TabsTrigger>
             <TabsTrigger value="blog" className="gap-1"><BookOpen className="w-3 h-3" /> Blog</TabsTrigger>
             <TabsTrigger value="inbox" className="gap-1"><MessageSquare className="w-3 h-3" /> Inbox</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="branding"><BrandingTab /></TabsContent>
           <TabsContent value="settings"><SiteSettingsTab /></TabsContent>
           <TabsContent value="team"><TeamTab /></TabsContent>
           <TabsContent value="portfolio"><PortfolioTab /></TabsContent>
           <TabsContent value="clients"><ClientsTab /></TabsContent>
+          <TabsContent value="testimonials"><TestimonialsTab /></TabsContent>
           <TabsContent value="blog"><BlogTab /></TabsContent>
           <TabsContent value="inbox"><InboxTab /></TabsContent>
         </Tabs>
       </main>
+    </div>
+  );
+};
+
+// Branding Tab
+const BrandingTab = () => {
+  const [settings, setSettings] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    supabase.from("site_settings").select("*").limit(1).maybeSingle().then(({ data }) => {
+      if (data) setSettings(data);
+    });
+  }, []);
+
+  const handleSave = async () => {
+    if (!settings) return;
+    setSaving(true);
+    const { error } = await supabase.from("site_settings").update({
+      logo_url: settings.logo_url,
+      favicon_url: settings.favicon_url,
+    }).eq("id", settings.id);
+    setSaving(false);
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Branding saved!" });
+  };
+
+  if (!settings) return <p className="text-muted-foreground">Loading...</p>;
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <h2 className="text-2xl font-bold">Branding</h2>
+      <div className="bg-card p-6 rounded-xl border border-border space-y-6">
+        <div className="space-y-2">
+          <Label>Logo URL</Label>
+          <Input value={settings.logo_url || ""} onChange={(e) => setSettings({ ...settings, logo_url: e.target.value })} placeholder="https://your-logo.png" />
+          {settings.logo_url && (
+            <div className="mt-3 p-4 glass rounded-lg border border-border/50 inline-block">
+              <img src={settings.logo_url} alt="Logo preview" className="h-12 w-auto" />
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">This logo will appear in the Navbar and Footer. Use a transparent PNG for best results.</p>
+        </div>
+        <div className="space-y-2">
+          <Label>Favicon URL</Label>
+          <Input value={settings.favicon_url || ""} onChange={(e) => setSettings({ ...settings, favicon_url: e.target.value })} placeholder="https://your-favicon.ico" />
+          <p className="text-xs text-muted-foreground">The small icon shown in the browser tab. Use a 32x32 or 64x64 ICO/PNG.</p>
+        </div>
+      </div>
+      <Button onClick={handleSave} disabled={saving} variant="hero">{saving ? "Saving..." : "Save Branding"}</Button>
     </div>
   );
 };
@@ -81,7 +136,7 @@ const SiteSettingsTab = () => {
     if (!settings) return;
     setSaving(true);
     const { error } = await supabase.from("site_settings").update({
-      logo_url: settings.logo_url, hero_title: settings.hero_title, hero_subtitle: settings.hero_subtitle,
+      hero_title: settings.hero_title, hero_subtitle: settings.hero_subtitle,
       hero_description: settings.hero_description, about_text: settings.about_text,
       email: settings.email, phone: settings.phone, location: settings.location,
       instagram_url: settings.instagram_url, youtube_url: settings.youtube_url,
@@ -110,7 +165,6 @@ const SiteSettingsTab = () => {
       <h2 className="text-2xl font-bold">Site Settings</h2>
       <div className="bg-card p-6 rounded-xl border border-border space-y-4">
         <h3 className="font-semibold text-lg border-b border-border pb-2">Hero Section</h3>
-        <Field label="Logo URL" field="logo_url" />
         <Field label="Hero Title" field="hero_title" />
         <Field label="Hero Subtitle" field="hero_subtitle" />
         <Field label="Hero Description" field="hero_description" multiline />
@@ -223,6 +277,92 @@ const TeamTab = () => {
           </div>
         ))}
         {members.length === 0 && <p className="text-muted-foreground text-center py-8">No team members yet. Add yourself as Founder!</p>}
+      </div>
+    </div>
+  );
+};
+
+// Testimonials Tab
+const TestimonialsTab = () => {
+  const [testimonials, setTestimonials] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [text, setText] = useState("");
+  const [rating, setRating] = useState(5);
+  const [order, setOrder] = useState(0);
+  const { toast } = useToast();
+
+  const fetchTestimonials = async () => {
+    const { data } = await supabase.from("testimonials").select("*").order("display_order");
+    setTestimonials(data || []);
+  };
+
+  useEffect(() => { fetchTestimonials(); }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { error } = await supabase.from("testimonials").insert({
+      name: name.trim(), role: role.trim(), text: text.trim(),
+      rating, display_order: order,
+    });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Testimonial added!" });
+    setName(""); setRole(""); setText(""); setRating(5); setOrder(0);
+    setShowForm(false);
+    fetchTestimonials();
+  };
+
+  const togglePublish = async (id: string, published: boolean) => {
+    await supabase.from("testimonials").update({ is_published: !published }).eq("id", id);
+    fetchTestimonials();
+  };
+
+  const deleteTestimonial = async (id: string) => {
+    await supabase.from("testimonials").delete().eq("id", id);
+    fetchTestimonials();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Testimonials / Reviews</h2>
+        <Button onClick={() => setShowForm(!showForm)} className="gap-2"><Plus className="w-4 h-4" /> Add Review</Button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleCreate} className="bg-card p-6 rounded-xl border border-border space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2"><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
+            <div className="space-y-2"><Label>Role / Title</Label><Input value={role} onChange={(e) => setRole(e.target.value)} required placeholder="e.g. Content Creator" /></div>
+            <div className="space-y-2"><Label>Rating (1-5)</Label><Input type="number" min={1} max={5} value={rating} onChange={(e) => setRating(Number(e.target.value))} /></div>
+          </div>
+          <div className="space-y-2"><Label>Testimonial Text</Label><Textarea value={text} onChange={(e) => setText(e.target.value)} required rows={3} /></div>
+          <div className="space-y-2"><Label>Display Order</Label><Input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value))} className="w-32" /></div>
+          <Button type="submit">Save Testimonial</Button>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {testimonials.map((t) => (
+          <div key={t.id} className="flex items-center justify-between p-4 bg-card rounded-lg border border-border">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold">{t.name}</h3>
+                <span className="text-sm text-muted-foreground">• {t.role}</span>
+                <span className="text-primary text-sm">{"★".repeat(t.rating)}</span>
+              </div>
+              <p className="text-sm text-muted-foreground line-clamp-1">"{t.text}"</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => togglePublish(t.id, t.is_published)}>
+                {t.is_published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => deleteTestimonial(t.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button>
+            </div>
+          </div>
+        ))}
+        {testimonials.length === 0 && <p className="text-muted-foreground text-center py-8">No testimonials yet. Placeholders will show on the site until you add real reviews.</p>}
       </div>
     </div>
   );
