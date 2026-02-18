@@ -181,6 +181,7 @@ export type Database = {
           about_text: string | null
           created_at: string
           email: string | null
+          favicon_url: string | null
           hero_description: string | null
           hero_subtitle: string | null
           hero_title: string | null
@@ -198,6 +199,7 @@ export type Database = {
           about_text?: string | null
           created_at?: string
           email?: string | null
+          favicon_url?: string | null
           hero_description?: string | null
           hero_subtitle?: string | null
           hero_title?: string | null
@@ -215,6 +217,7 @@ export type Database = {
           about_text?: string | null
           created_at?: string
           email?: string | null
+          favicon_url?: string | null
           hero_description?: string | null
           hero_subtitle?: string | null
           hero_title?: string | null
@@ -263,6 +266,42 @@ export type Database = {
           photo_url?: string | null
           role?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          is_published: boolean
+          name: string
+          photo_url: string | null
+          rating: number
+          role: string
+          text: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_published?: boolean
+          name: string
+          photo_url?: string | null
+          rating?: number
+          role: string
+          text: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_published?: boolean
+          name?: string
+          photo_url?: string | null
+          rating?: number
+          role?: string
+          text?: string
         }
         Relationships: []
       }

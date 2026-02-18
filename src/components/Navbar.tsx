@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/hooks/use-site-settings";
@@ -43,11 +43,10 @@ export const Navbar = () => {
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
             {settings?.logo_url ? (
-              <img src={settings.logo_url} alt="We Vibe Media" className="h-8 w-auto" />
+              <img src={settings.logo_url} alt="We Vibe Media" className="h-10 w-auto" />
             ) : (
-              <Sparkles className="w-8 h-8 text-primary group-hover:rotate-12 transition-transform" />
+              <span className="text-2xl font-bold gradient-text">We Vibe Media</span>
             )}
-            <span className="text-2xl font-bold gradient-text">We Vibe Media</span>
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">

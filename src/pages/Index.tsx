@@ -6,10 +6,11 @@ import { Card3D } from "@/components/Card3D";
 import { FloatingElements } from "@/components/FloatingElements";
 import { ClientMarquee } from "@/components/ClientMarquee";
 import { Link } from "react-router-dom";
-import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown } from "lucide-react";
+import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown, Quote } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useTeam } from "@/hooks/use-team";
+import { useTestimonials } from "@/hooks/use-testimonials";
 import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-image.jpg";
 import growthContent from "@/assets/growth-content.jpg";
@@ -24,11 +25,10 @@ const services = [
   { title: "Events & Shoots", description: "Coverage that captures energy and engagement.", icon: Camera, image: eventsShoot },
 ];
 
-const testimonials = [
-  { name: "Arjun Mehta", role: "Creator, 150K+ followers", text: "We Vibe Media took our content strategy to the next level. Went from 5K to 150K followers in 6 months!", rating: 5 },
-  { name: "Priya Sharma", role: "Indie Artist", text: "The music video they produced was absolutely cinematic. Worth every penny!", rating: 5 },
-  { name: "Rahul Verma", role: "Podcast Host", text: "From scripting to publishing, they handled everything flawlessly. Our podcast downloads tripled.", rating: 5 },
-  { name: "Sneha Kapoor", role: "Event Organizer", text: "Their event coverage was incredible. The content they created drove massive engagement.", rating: 5 },
+const placeholderTestimonials = [
+  { id: "p1", name: "Alex Rivera", role: "Content Creator", text: "Working with this team completely transformed our brand presence. The results speak for themselves.", rating: 5 },
+  { id: "p2", name: "Sarah Chen", role: "Indie Artist", text: "Their cinematic approach to music videos is unmatched. Every frame tells a story.", rating: 5 },
+  { id: "p3", name: "Marcus Johnson", role: "Podcast Host", text: "From concept to launch, they handled everything with incredible professionalism.", rating: 5 },
 ];
 
 const stats = [
@@ -42,12 +42,15 @@ const Index = () => {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const { data: settings } = useSiteSettings();
   const { data: team } = useTeam();
+  const { data: dbTestimonials } = useTestimonials();
   const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
+  const testimonials = dbTestimonials && dbTestimonials.length > 0 ? dbTestimonials : placeholderTestimonials;
+  const isPlaceholderTestimonials = !dbTestimonials || dbTestimonials.length === 0;
   const founder = team?.find((m) => m.is_founder);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ const Index = () => {
       setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [testimonials.length]);
 
   useEffect(() => {
     supabase
@@ -149,39 +152,60 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Founder Spotlight */}
-      {founder && (
-        <section className="py-24 relative">
-          <FloatingElements />
-          <div className="container mx-auto px-4 relative z-10">
-            <AnimatedSection className="max-w-4xl mx-auto">
-              <Card3D className="group">
-                <div className="glass rounded-2xl p-8 md:p-12 border border-primary/20 flex flex-col md:flex-row items-center gap-8">
-                  <div className="relative">
-                    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_40px_hsl(var(--primary)/0.3)]">
-                      {founder.photo_url ? (
-                        <img src={founder.photo_url} alt={founder.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-4xl font-bold text-primary-foreground">
-                          {founder.name.charAt(0)}
-                        </div>
-                      )}
+      {/* Meet the Visionary - Founder Spotlight */}
+      <section className="py-24 relative">
+        <FloatingElements />
+        <div className="container mx-auto px-4 relative z-10">
+          <AnimatedSection className="text-center mb-12 space-y-4">
+            <p className="text-sm font-semibold text-primary uppercase tracking-[0.2em]">Leadership</p>
+            <h2 className="text-4xl md:text-5xl font-bold">Meet the <span className="gradient-text">Visionary</span></h2>
+          </AnimatedSection>
+          <AnimatedSection className="max-w-4xl mx-auto">
+            <Card3D className="group">
+              <div className="glass rounded-2xl p-8 md:p-12 border border-primary/20 hover:shadow-[0_0_60px_hsl(var(--primary)/0.15)] transition-all duration-700">
+                {founder ? (
+                  <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                    <div className="relative flex-shrink-0">
+                      <div className="w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_50px_hsl(var(--primary)/0.3)]">
+                        {founder.photo_url ? (
+                          <img src={founder.photo_url} alt={founder.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-5xl font-bold text-primary-foreground">
+                            {founder.name.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="absolute -top-2 -right-2 glass rounded-full p-2.5 border border-primary/40 shadow-[0_0_20px_hsl(var(--primary)/0.3)]">
+                        <Crown className="w-6 h-6 text-primary" />
+                      </div>
                     </div>
-                    <div className="absolute -top-2 -right-2 glass rounded-full p-2 border border-primary/40">
-                      <Crown className="w-5 h-5 text-primary" />
+                    <div className="text-center md:text-left space-y-3">
+                      <div className="inline-block glass rounded-full px-4 py-1 text-xs font-semibold text-primary uppercase tracking-[0.15em] border border-primary/30">
+                        Founder & CEO
+                      </div>
+                      <h3 className="text-3xl md:text-4xl font-bold">{founder.name}</h3>
+                      <p className="text-muted-foreground text-lg">{founder.role}</p>
                     </div>
                   </div>
-                  <div className="text-center md:text-left space-y-3">
-                    <div className="text-xs font-semibold text-primary uppercase tracking-[0.2em]">Founder</div>
-                    <h3 className="text-3xl font-bold">{founder.name}</h3>
-                    <p className="text-muted-foreground text-lg">{founder.role}</p>
+                ) : (
+                  <div className="flex flex-col items-center gap-6 py-4 opacity-40">
+                    <div className="w-36 h-36 rounded-full bg-muted/30 border-2 border-dashed border-border flex items-center justify-center">
+                      <Crown className="w-10 h-10 text-muted-foreground" />
+                    </div>
+                    <div className="text-center space-y-2">
+                      <div className="inline-block glass rounded-full px-4 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-[0.15em] border border-border">
+                        Founder & CEO
+                      </div>
+                      <h3 className="text-2xl font-bold text-muted-foreground">Your Name Here</h3>
+                      <p className="text-sm text-muted-foreground">Add yourself as Founder in the Admin Panel</p>
+                    </div>
                   </div>
-                </div>
-              </Card3D>
-            </AnimatedSection>
-          </div>
-        </section>
-      )}
+                )}
+              </div>
+            </Card3D>
+          </AnimatedSection>
+        </div>
+      </section>
 
       {/* Services Preview */}
       <section className="py-24 relative overflow-hidden">
@@ -261,7 +285,7 @@ const Index = () => {
         </section>
       )}
 
-      {/* Client Marquee */}
+      {/* Client Marquee - Trusted By */}
       <section className="py-12 border-y border-border/30">
         <div className="container mx-auto px-4">
           <AnimatedSection className="text-center mb-8">
@@ -311,12 +335,20 @@ const Index = () => {
         </section>
       )}
 
-      {/* Testimonials */}
+      {/* Testimonials - What People Say */}
       <section className="py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-subtle" />
         <div className="container mx-auto px-4 relative z-10">
           <AnimatedSection className="text-center mb-16 space-y-4">
-            <h2 className="text-4xl md:text-5xl font-bold">What People <span className="gradient-text">Say</span></h2>
+            <h2 className="text-4xl md:text-5xl font-bold">
+              What People{" "}
+              <span className="bg-gradient-to-r from-[hsl(280,85%,60%)] via-[hsl(230,90%,65%)] to-[hsl(186,100%,50%)] bg-clip-text text-transparent drop-shadow-[0_0_20px_hsl(280,85%,60%/0.4)]">
+                Say
+              </span>
+            </h2>
+            {isPlaceholderTestimonials && (
+              <p className="text-xs text-muted-foreground/50 italic">Sample testimonials — add real reviews via the Admin Panel</p>
+            )}
           </AnimatedSection>
           <div className="max-w-2xl mx-auto relative">
             <Card3D className="group">
@@ -326,19 +358,20 @@ const Index = () => {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.4 }}
-                className="glass rounded-2xl p-8 md:p-12 text-center border border-border/50"
+                className={`glass rounded-2xl p-8 md:p-12 text-center border border-border/50 relative ${isPlaceholderTestimonials ? "opacity-60" : ""}`}
               >
+                <Quote className="w-8 h-8 text-primary/20 absolute top-6 left-6" />
                 <div className="flex justify-center gap-1 mb-6">
-                  {Array.from({ length: testimonials[currentTestimonial].rating }).map((_, i) => (
+                  {Array.from({ length: testimonials[currentTestimonial]?.rating || 5 }).map((_, i) => (
                     <Star key={i} className="w-5 h-5 fill-primary text-primary" />
                   ))}
                 </div>
                 <p className="text-lg md:text-xl text-foreground mb-6 leading-relaxed italic">
-                  "{testimonials[currentTestimonial].text}"
+                  "{testimonials[currentTestimonial]?.text}"
                 </p>
                 <div>
-                  <p className="font-semibold text-foreground">{testimonials[currentTestimonial].name}</p>
-                  <p className="text-sm text-muted-foreground">{testimonials[currentTestimonial].role}</p>
+                  <p className="font-semibold text-foreground">{testimonials[currentTestimonial]?.name}</p>
+                  <p className="text-sm text-muted-foreground">{testimonials[currentTestimonial]?.role}</p>
                 </div>
               </motion.div>
             </Card3D>
