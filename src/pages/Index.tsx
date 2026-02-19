@@ -5,13 +5,18 @@ import { PageLayout } from "@/components/PageLayout";
 import { Card3D } from "@/components/Card3D";
 import { FloatingElements } from "@/components/FloatingElements";
 import { ClientMarquee } from "@/components/ClientMarquee";
+import { InlineEditText } from "@/components/InlineEditText";
+import { InlineImageUpload } from "@/components/InlineImageUpload";
 import { Link } from "react-router-dom";
-import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown, Quote } from "lucide-react";
+import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown, Quote, Plus, User } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useTeam } from "@/hooks/use-team";
 import { useTestimonials } from "@/hooks/use-testimonials";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import heroImage from "@/assets/hero-image.jpg";
 import growthContent from "@/assets/growth-content.jpg";
 import podcastStudio from "@/assets/podcast-studio.jpg";
@@ -43,6 +48,9 @@ const Index = () => {
   const { data: settings } = useSiteSettings();
   const { data: team } = useTeam();
   const { data: dbTestimonials } = useTestimonials();
+  const { isAdmin } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -52,6 +60,7 @@ const Index = () => {
   const testimonials = dbTestimonials && dbTestimonials.length > 0 ? dbTestimonials : placeholderTestimonials;
   const isPlaceholderTestimonials = !dbTestimonials || dbTestimonials.length === 0;
   const founder = team?.find((m) => m.is_founder);
+  const teamMembers = team?.filter((m) => !m.is_founder) || [];
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -69,6 +78,47 @@ const Index = () => {
       .limit(6)
       .then(({ data }) => setPortfolioPreview(data || []));
   }, []);
+
+  const updateTeamMember = async (id: string, updates: Record<string, any>) => {
+    const { error } = await supabase.from("team_members").update(updates).eq("id", id);
+    if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ["team-members"] });
+  };
+
+  const addEmptyTeamMember = async () => {
+    const { error } = await supabase.from("team_members").insert({
+      name: "New Member",
+      role: "Team Role",
+      is_published: true,
+      display_order: (team?.length || 0) + 1,
+    });
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      queryClient.invalidateQueries({ queryKey: ["team-members"] });
+      toast({ title: "Added!", description: "New team member created. Click to edit." });
+    }
+  };
+
+  const updateSiteSettings = async (updates: Record<string, any>) => {
+    if (!settings?.id) {
+      const { error } = await supabase.from("site_settings").insert(updates);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from("site_settings").update(updates).eq("id", settings.id);
+      if (error) throw error;
+    }
+    queryClient.invalidateQueries({ queryKey: ["site-settings"] });
+  };
+
+  // Build team display: real members + empty placeholder cards for admin
+  const displayTeamCards = () => {
+    const cards = teamMembers.slice(0, 4);
+    const emptySlots = isAdmin ? Math.max(0, 3 - cards.length) : 0;
+    return { cards, emptySlots };
+  };
+
+  const { cards: teamCards, emptySlots } = displayTeamCards();
 
   return (
     <PageLayout>
@@ -98,11 +148,40 @@ const Index = () => {
               ✨ Storytelling & Digital Growth Agency
             </motion.div>
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05]">
-              {settings?.hero_title || "We Vibe Media"} —{" "}
-              <span className="gradient-text">{settings?.hero_subtitle || "Stories that grow creators & brands"}</span>
+              {isAdmin ? (
+                <>
+                  <InlineEditText
+                    value={settings?.hero_title || "We Vibe Media"}
+                    onSave={(v) => updateSiteSettings({ hero_title: v })}
+                    isAdmin={isAdmin}
+                    className="text-5xl md:text-7xl lg:text-8xl font-bold"
+                  />
+                  {" — "}
+                  <InlineEditText
+                    value={settings?.hero_subtitle || "Stories that grow creators & brands"}
+                    onSave={(v) => updateSiteSettings({ hero_subtitle: v })}
+                    isAdmin={isAdmin}
+                    className="text-5xl md:text-7xl lg:text-8xl font-bold gradient-text"
+                  />
+                </>
+              ) : (
+                <>
+                  {settings?.hero_title || "We Vibe Media"} —{" "}
+                  <span className="gradient-text">{settings?.hero_subtitle || "Stories that grow creators & brands"}</span>
+                </>
+              )}
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              {settings?.hero_description || "We craft content that resonates, engages, and drives real growth."}
+              {isAdmin ? (
+                <InlineEditText
+                  value={settings?.hero_description || "We craft content that resonates, engages, and drives real growth."}
+                  onSave={(v) => updateSiteSettings({ hero_description: v })}
+                  isAdmin={isAdmin}
+                  className="text-xl md:text-2xl text-muted-foreground"
+                />
+              ) : (
+                settings?.hero_description || "We craft content that resonates, engages, and drives real growth."
+              )}
             </p>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -166,15 +245,23 @@ const Index = () => {
                 {founder ? (
                   <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
                     <div className="relative flex-shrink-0">
-                      <div className="w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_50px_hsl(var(--primary)/0.3)]">
-                        {founder.photo_url ? (
-                          <img src={founder.photo_url} alt={founder.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-5xl font-bold text-primary-foreground">
-                            {founder.name.charAt(0)}
-                          </div>
-                        )}
-                      </div>
+                      <InlineImageUpload
+                        currentUrl={founder.photo_url}
+                        onUploaded={(url) => updateTeamMember(founder.id, { photo_url: url })}
+                        isAdmin={isAdmin}
+                        folder="team"
+                        overlayClassName="bottom-2 right-2"
+                      >
+                        <div className="w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_50px_hsl(var(--primary)/0.3)]">
+                          {founder.photo_url ? (
+                            <img src={founder.photo_url} alt={founder.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-hero flex items-center justify-center">
+                              <User className="w-16 h-16 text-primary-foreground/60" />
+                            </div>
+                          )}
+                        </div>
+                      </InlineImageUpload>
                       <div className="absolute -top-2 -right-2 glass rounded-full p-2.5 border border-primary/40 shadow-[0_0_20px_hsl(var(--primary)/0.3)]">
                         <Crown className="w-6 h-6 text-primary" />
                       </div>
@@ -183,21 +270,36 @@ const Index = () => {
                       <div className="inline-block glass rounded-full px-4 py-1 text-xs font-semibold text-primary uppercase tracking-[0.15em] border border-primary/30">
                         Founder & CEO
                       </div>
-                      <h3 className="text-3xl md:text-4xl font-bold">{founder.name}</h3>
-                      <p className="text-muted-foreground text-lg">{founder.role}</p>
+                      <InlineEditText
+                        value={founder.name}
+                        onSave={(v) => updateTeamMember(founder.id, { name: v })}
+                        isAdmin={isAdmin}
+                        as="h3"
+                        className="text-3xl md:text-4xl font-bold"
+                      />
+                      <InlineEditText
+                        value={founder.role}
+                        onSave={(v) => updateTeamMember(founder.id, { role: v })}
+                        isAdmin={isAdmin}
+                        as="p"
+                        className="text-muted-foreground text-lg"
+                      />
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-6 py-4 opacity-40">
-                    <div className="w-36 h-36 rounded-full bg-muted/30 border-2 border-dashed border-border flex items-center justify-center">
-                      <Crown className="w-10 h-10 text-muted-foreground" />
+                  <div className="flex flex-col items-center gap-6 py-4">
+                    <div className="w-36 h-36 rounded-full bg-muted/20 border-2 border-dashed border-primary/20 flex items-center justify-center relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-hero opacity-10" />
+                      <Crown className="w-12 h-12 text-primary/40" />
                     </div>
                     <div className="text-center space-y-2">
-                      <div className="inline-block glass rounded-full px-4 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-[0.15em] border border-border">
+                      <div className="inline-block glass rounded-full px-4 py-1 text-xs font-semibold text-primary/40 uppercase tracking-[0.15em] border border-primary/10">
                         Founder & CEO
                       </div>
-                      <h3 className="text-2xl font-bold text-muted-foreground">Your Name Here</h3>
-                      <p className="text-sm text-muted-foreground">Add yourself as Founder in the Admin Panel</p>
+                      <h3 className="text-2xl font-bold text-muted-foreground/60">Your Name Here</h3>
+                      <p className="text-sm text-muted-foreground/40">
+                        {isAdmin ? "Go to Admin Panel → Team → Add member with 'Founder' toggled on" : "Coming soon"}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -251,39 +353,96 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Team Preview */}
-      {team && team.length > 0 && (
-        <section className="py-24">
-          <div className="container mx-auto px-4">
-            <AnimatedSection className="text-center mb-16 space-y-4">
-              <h2 className="text-4xl md:text-5xl font-bold">The <span className="gradient-text">Team</span></h2>
-            </AnimatedSection>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
-              {team.filter((m) => !m.is_founder).slice(0, 4).map((member, i) => (
-                <AnimatedSection key={member.id} delay={i * 0.1}>
-                  <Card3D className="group">
-                    <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/50 hover:border-primary/30 transition-all duration-500">
-                      <div className="w-20 h-20 rounded-full mx-auto overflow-hidden border border-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.1)]">
+      {/* Team Preview — Always visible */}
+      <section className="py-24">
+        <div className="container mx-auto px-4">
+          <AnimatedSection className="text-center mb-16 space-y-4">
+            <h2 className="text-4xl md:text-5xl font-bold">The <span className="gradient-text">Team</span></h2>
+          </AnimatedSection>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
+            {teamCards.map((member, i) => (
+              <AnimatedSection key={member.id} delay={i * 0.1}>
+                <Card3D className="group">
+                  <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/50 hover:border-primary/30 transition-all duration-500">
+                    <InlineImageUpload
+                      currentUrl={member.photo_url}
+                      onUploaded={(url) => updateTeamMember(member.id, { photo_url: url })}
+                      isAdmin={isAdmin}
+                      folder="team"
+                      className="mx-auto w-20 h-20"
+                      overlayClassName="bottom-0 right-0"
+                      iconSize="sm"
+                    >
+                      <div className="w-20 h-20 rounded-full overflow-hidden border border-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.1)]">
                         {member.photo_url ? (
                           <img src={member.photo_url} alt={member.name} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full bg-gradient-hero flex items-center justify-center text-2xl font-bold text-primary-foreground">
-                            {member.name.charAt(0)}
+                          <div className="w-full h-full bg-gradient-hero flex items-center justify-center">
+                            <User className="w-8 h-8 text-primary-foreground/60" />
                           </div>
                         )}
                       </div>
-                      <div>
-                        <h3 className="font-semibold">{member.name}</h3>
-                        <p className="text-xs text-muted-foreground">{member.role}</p>
-                      </div>
+                    </InlineImageUpload>
+                    <div>
+                      <InlineEditText
+                        value={member.name}
+                        onSave={(v) => updateTeamMember(member.id, { name: v })}
+                        isAdmin={isAdmin}
+                        as="h3"
+                        className="font-semibold"
+                      />
+                      <InlineEditText
+                        value={member.role}
+                        onSave={(v) => updateTeamMember(member.id, { role: v })}
+                        isAdmin={isAdmin}
+                        as="p"
+                        className="text-xs text-muted-foreground"
+                      />
                     </div>
-                  </Card3D>
-                </AnimatedSection>
-              ))}
-            </div>
+                  </div>
+                </Card3D>
+              </AnimatedSection>
+            ))}
+
+            {/* Empty placeholder cards for admin */}
+            {Array.from({ length: emptySlots }).map((_, i) => (
+              <AnimatedSection key={`empty-${i}`} delay={(teamCards.length + i) * 0.1}>
+                <Card3D>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={addEmptyTeamMember}
+                    className="w-full glass rounded-2xl p-6 text-center space-y-4 border-2 border-dashed border-primary/20 hover:border-primary/40 transition-all duration-500 cursor-pointer group"
+                  >
+                    <div className="w-20 h-20 rounded-full mx-auto bg-muted/20 border border-dashed border-primary/15 flex items-center justify-center group-hover:border-primary/30 transition-colors">
+                      <Plus className="w-8 h-8 text-primary/30 group-hover:text-primary/60 transition-colors" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-muted-foreground/40">Add Member</h3>
+                      <p className="text-xs text-muted-foreground/30">Click to add</p>
+                    </div>
+                  </motion.button>
+                </Card3D>
+              </AnimatedSection>
+            ))}
+
+            {/* If no team at all and not admin, show ghost placeholders */}
+            {!isAdmin && teamCards.length === 0 && Array.from({ length: 3 }).map((_, i) => (
+              <AnimatedSection key={`ghost-${i}`} delay={i * 0.1}>
+                <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/30 opacity-30">
+                  <div className="w-20 h-20 rounded-full mx-auto bg-muted/20 flex items-center justify-center">
+                    <User className="w-8 h-8 text-muted-foreground/40" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-muted-foreground/50">Team Member</h3>
+                    <p className="text-xs text-muted-foreground/30">Coming soon</p>
+                  </div>
+                </div>
+              </AnimatedSection>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Client Marquee - Trusted By */}
       <section className="py-12 border-y border-border/30">
