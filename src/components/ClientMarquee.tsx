@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
 import { useClients } from "@/hooks/use-clients";
+import { useAuth } from "@/contexts/AuthContext";
+import { Settings2 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const placeholderClients = [
   { id: "p1", name: "Studio Alpha" },
@@ -12,13 +15,14 @@ const placeholderClients = [
 
 export const ClientMarquee = () => {
   const { data: clients } = useClients();
+  const { isAdmin } = useAuth();
 
   const items = clients && clients.length > 0 ? clients : placeholderClients;
   const isPlaceholder = !clients || clients.length === 0;
   const doubled = [...items, ...items];
 
   return (
-    <div className="overflow-hidden py-8">
+    <div className="overflow-hidden py-8 relative group/marquee">
       <motion.div
         animate={{ x: ["0%", "-50%"] }}
         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
@@ -37,6 +41,19 @@ export const ClientMarquee = () => {
           </div>
         ))}
       </motion.div>
+
+      {/* Admin overlay */}
+      {isAdmin && (
+        <Link
+          to="/admin"
+          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/marquee:opacity-100 transition-all duration-300 z-10"
+        >
+          <div className="glass rounded-xl px-5 py-3 border border-primary/30 flex items-center gap-2.5 shadow-[0_0_30px_hsl(var(--primary)/0.2)] hover:shadow-[0_0_40px_hsl(var(--primary)/0.3)] transition-all">
+            <Settings2 className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium text-primary">Edit Logos in Admin</span>
+          </div>
+        </Link>
+      )}
     </div>
   );
 };

@@ -3,8 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineImageUpload } from "@/components/InlineImageUpload";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/hooks/use-site-settings";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -18,6 +21,7 @@ const navLinks = [
 export const Navbar = () => {
   const { user, isAdmin } = useAuth();
   const { data: settings } = useSiteSettings();
+  const queryClient = useQueryClient();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -29,6 +33,15 @@ export const Navbar = () => {
   }, []);
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  const handleLogoUpload = async (url: string) => {
+    if (!settings?.id) {
+      await supabase.from("site_settings").insert({ logo_url: url });
+    } else {
+      await supabase.from("site_settings").update({ logo_url: url }).eq("id", settings.id);
+    }
+    queryClient.invalidateQueries({ queryKey: ["site-settings"] });
+  };
 
   return (
     <motion.nav
@@ -42,11 +55,23 @@ export const Navbar = () => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
-            {settings?.logo_url ? (
-              <img src={settings.logo_url} alt="We Vibe Media" className="h-10 w-auto" />
-            ) : (
-              <span className="text-2xl font-bold gradient-text">We Vibe Media</span>
-            )}
+            <InlineImageUpload
+              currentUrl={settings?.logo_url || null}
+              onUploaded={handleLogoUpload}
+              isAdmin={isAdmin}
+              folder="branding"
+              overlayClassName="-bottom-1 -right-1"
+              iconSize="sm"
+            >
+              {settings?.logo_url ? (
+                <img src={settings.logo_url} alt="We Vibe Media" className="h-10 w-auto" />
+              ) : (
+                <div className="h-10 w-10 rounded-lg bg-gradient-hero flex items-center justify-center text-primary-foreground font-bold text-lg">
+                  W
+                </div>
+              )}
+            </InlineImageUpload>
+            <span className="text-xl font-bold gradient-text hidden sm:block">We Vibe Media</span>
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
