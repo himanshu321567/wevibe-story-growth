@@ -162,7 +162,7 @@ const Index = () => {
                   <InlineEditText
                     value={settings?.hero_subtitle || "Stories that grow creators & brands"}
                     onSave={(v) => updateSiteSettings({ hero_subtitle: v })}
-                    isAdmin={isAdmin}
+                    isAdmin={editMode}
                     className="text-5xl md:text-7xl lg:text-8xl font-bold gradient-text"
                   />
                 </>
