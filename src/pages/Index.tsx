@@ -150,7 +150,7 @@ const Index = () => {
               ✨ Storytelling & Digital Growth Agency
             </motion.div>
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05]">
-              {isAdmin ? (
+              {editMode ? (
                 <>
                   <InlineEditText
                     value={settings?.hero_title || "We Vibe Media"}
