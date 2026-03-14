@@ -174,7 +174,7 @@ const Index = () => {
               )}
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              {isAdmin ? (
+              {editMode ? (
                 <InlineEditText
                   value={settings?.hero_description || "We craft content that resonates, engages, and drives real growth."}
                   onSave={(v) => updateSiteSettings({ hero_description: v })}
