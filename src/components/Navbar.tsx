@@ -5,6 +5,7 @@ import { Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineImageUpload } from "@/components/InlineImageUpload";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEditMode } from "@/contexts/EditModeContext";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ const navLinks = [
 
 export const Navbar = () => {
   const { user, isAdmin, signOut } = useAuth();
+  const { editMode } = useEditMode();
   const { data: settings } = useSiteSettings();
   const queryClient = useQueryClient();
   const location = useLocation();
@@ -49,16 +51,16 @@ export const Navbar = () => {
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "glass-strong shadow-card" : "bg-background/60 backdrop-blur-md"
+        scrolled ? "glass-strong" : "bg-background/40 backdrop-blur-md"
       }`}
     >
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2.5 group">
             <InlineImageUpload
               currentUrl={settings?.logo_url || null}
               onUploaded={handleLogoUpload}
-              isAdmin={isAdmin}
+              isAdmin={editMode}
               folder="branding"
               overlayClassName="-bottom-1 -right-1"
               iconSize="sm"
@@ -66,12 +68,12 @@ export const Navbar = () => {
               {settings?.logo_url ? (
                 <img src={settings.logo_url} alt="We Vibe Media" className="h-10 w-auto" />
               ) : (
-                <div className="h-10 w-10 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-primary">
+                <div className="h-10 w-10 rounded-xl bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-primary">
                   W
                 </div>
               )}
             </InlineImageUpload>
-            <span className="text-xl font-bold text-foreground hidden sm:block">We Vibe Media</span>
+            <span className="text-xl font-bold text-foreground hidden sm:block tracking-tight">We Vibe Media</span>
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
