@@ -1,12 +1,18 @@
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Facebook, Instagram, Linkedin } from "lucide-react";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 
 export const Footer = () => {
   const { data: settings } = useSiteSettings();
 
+  const socialLinks = [
+    { icon: Facebook, url: settings?.twitter_url || "#", label: "Facebook" },
+    { icon: Instagram, url: settings?.instagram_url || "#", label: "Instagram" },
+    { icon: Linkedin, url: settings?.linkedin_url || "#", label: "LinkedIn" },
+  ];
+
   return (
-    <footer className="border-t border-border/50 py-16 bg-background relative">
+    <footer className="border-t border-border py-16 bg-card relative">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           <div className="space-y-4">
@@ -14,13 +20,29 @@ export const Footer = () => {
               {settings?.logo_url ? (
                 <img src={settings.logo_url} alt="We Vibe Media" className="h-8 w-auto" />
               ) : (
-                <Sparkles className="w-6 h-6 text-primary" />
+                <div className="h-8 w-8 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-sm shadow-primary">
+                  W
+                </div>
               )}
-              <span className="text-xl font-bold gradient-text">We Vibe Media</span>
+              <span className="text-xl font-bold text-foreground">We Vibe Media</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Storytelling & Digital Growth Agency helping creators and brands scale.
             </p>
+            <div className="flex items-center gap-3 pt-2">
+              {socialLinks.map(({ icon: Icon, url, label }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                  aria-label={label}
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
           </div>
           <div className="space-y-4">
             <h4 className="font-semibold text-foreground">Pages</h4>
@@ -44,14 +66,18 @@ export const Footer = () => {
           <div className="space-y-4">
             <h4 className="font-semibold text-foreground">Connect</h4>
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <a href={settings?.instagram_url || "#"} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Instagram</a>
-              <a href={settings?.youtube_url || "#"} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">YouTube</a>
-              <a href={settings?.linkedin_url || "#"} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">LinkedIn</a>
-              <a href={settings?.twitter_url || "#"} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Twitter</a>
+              {socialLinks.map(({ url, label }) => (
+                <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  {label}
+                </a>
+              ))}
+              <a href={`mailto:${settings?.email || "hello@wevibemedia.com"}`} className="hover:text-primary transition-colors">
+                {settings?.email || "hello@wevibemedia.com"}
+              </a>
             </div>
           </div>
         </div>
-        <div className="border-t border-border/50 pt-8 text-center">
+        <div className="border-t border-border pt-8 text-center">
           <p className="text-muted-foreground text-sm">
             © 2026 We Vibe Media. All rights reserved.
           </p>

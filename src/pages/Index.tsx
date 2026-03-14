@@ -501,9 +501,7 @@ const Index = () => {
           <AnimatedSection className="text-center mb-16 space-y-4">
             <h2 className="text-4xl md:text-5xl font-bold">
               What People{" "}
-              <span className="bg-gradient-to-r from-[hsl(280,85%,60%)] via-[hsl(230,90%,65%)] to-[hsl(186,100%,50%)] bg-clip-text text-transparent drop-shadow-[0_0_20px_hsl(280,85%,60%/0.4)]">
-                Say
-              </span>
+                <span className="gradient-text">Say</span>
             </h2>
             {isPlaceholderTestimonials && (
               <p className="text-xs text-muted-foreground/50 italic">Sample testimonials — add real reviews via the Admin Panel</p>
