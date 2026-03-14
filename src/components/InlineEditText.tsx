@@ -84,20 +84,20 @@ export const InlineEditText = ({
               disabled={saving}
               maxLength={200}
               className={cn(
-                "bg-primary/5 border border-primary/30 rounded-lg px-3 py-1 text-foreground outline-none focus:border-primary/60 focus:shadow-[0_0_15px_hsl(var(--primary)/0.2)] transition-all",
+                "bg-primary/5 border border-primary/30 rounded-lg px-3 py-1 text-foreground outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/10 transition-all",
                 className
               )}
               style={{ fontSize: "inherit", fontWeight: "inherit" }}
             />
             <button
               onClick={handleSave}
-              className="glass rounded-full p-1 border border-primary/30 hover:bg-primary/20 transition-colors"
+              className="rounded-full p-1 bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-colors"
             >
               <Check className="w-3.5 h-3.5 text-primary" />
             </button>
             <button
               onClick={() => { setDraft(value); setEditing(false); }}
-              className="glass rounded-full p-1 border border-border/50 hover:bg-destructive/20 transition-colors"
+              className="rounded-full p-1 bg-muted border border-border hover:bg-destructive/10 transition-colors"
             >
               <X className="w-3.5 h-3.5 text-muted-foreground" />
             </button>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineImageUpload } from "@/components/InlineImageUpload";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,7 +19,7 @@ const navLinks = [
 ];
 
 export const Navbar = () => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { data: settings } = useSiteSettings();
   const queryClient = useQueryClient();
   const location = useLocation();
@@ -49,7 +49,7 @@ export const Navbar = () => {
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "glass-strong shadow-lg" : "bg-transparent"
+        scrolled ? "glass-strong shadow-card" : "bg-background/60 backdrop-blur-md"
       }`}
     >
       <div className="container mx-auto px-4 py-4">
@@ -66,12 +66,12 @@ export const Navbar = () => {
               {settings?.logo_url ? (
                 <img src={settings.logo_url} alt="We Vibe Media" className="h-10 w-auto" />
               ) : (
-                <div className="h-10 w-10 rounded-lg bg-gradient-hero flex items-center justify-center text-primary-foreground font-bold text-lg">
+                <div className="h-10 w-10 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-primary">
                   W
                 </div>
               )}
             </InlineImageUpload>
-            <span className="text-xl font-bold gradient-text hidden sm:block">We Vibe Media</span>
+            <span className="text-xl font-bold text-foreground hidden sm:block">We Vibe Media</span>
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
@@ -103,9 +103,15 @@ export const Navbar = () => {
               </Link>
             )}
             {user ? (
-              <Link to="/contact">
-                <Button variant="hero" size="sm">Let's Talk</Button>
-              </Link>
+              <>
+                <Link to="/contact">
+                  <Button variant="hero" size="sm">Let's Talk</Button>
+                </Link>
+                <Button variant="ghost" size="sm" onClick={signOut} className="gap-1.5 text-muted-foreground hover:text-destructive">
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </Button>
+              </>
             ) : (
               <Link to="/auth">
                 <Button variant="hero" size="sm" className="hidden sm:inline-flex">Sign In</Button>
@@ -141,6 +147,14 @@ export const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
+              {user && (
+                <button
+                  onClick={signOut}
+                  className="text-sm font-medium py-2 text-destructive text-left"
+                >
+                  Sign Out
+                </button>
+              )}
             </div>
           </motion.div>
         )}
