@@ -300,7 +300,7 @@ const Index = () => {
                       </div>
                       <h3 className="text-2xl font-bold text-muted-foreground/60">Your Name Here</h3>
                       <p className="text-sm text-muted-foreground/40">
-                        {isAdmin ? "Go to Admin Panel → Team → Add member with 'Founder' toggled on" : "Coming soon"}
+                        {editMode ? "Go to Admin Panel → Team → Add member with 'Founder' toggled on" : "Coming soon"}
                       </p>
                     </div>
                   </div>
