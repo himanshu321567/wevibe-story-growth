@@ -116,7 +116,7 @@ const Index = () => {
   // Build team display: real members + empty placeholder cards for admin
   const displayTeamCards = () => {
     const cards = teamMembers.slice(0, 4);
-    const emptySlots = isAdmin ? Math.max(0, 3 - cards.length) : 0;
+    const emptySlots = editMode ? Math.max(0, 3 - cards.length) : 0;
     return { cards, emptySlots };
   };
 
