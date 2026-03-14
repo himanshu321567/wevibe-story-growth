@@ -50,6 +50,7 @@ const Index = () => {
   const { data: team } = useTeam();
   const { data: dbTestimonials } = useTestimonials();
   const { isAdmin } = useAuth();
+  const { editMode } = useEditMode();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
