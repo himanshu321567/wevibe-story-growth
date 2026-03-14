@@ -369,7 +369,7 @@ const Index = () => {
                     <InlineImageUpload
                       currentUrl={member.photo_url}
                       onUploaded={(url) => updateTeamMember(member.id, { photo_url: url })}
-                      isAdmin={isAdmin}
+                      isAdmin={editMode}
                       folder="team"
                       className="mx-auto w-20 h-20"
                       overlayClassName="bottom-0 right-0"
