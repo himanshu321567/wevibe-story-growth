@@ -14,6 +14,7 @@ import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useTeam } from "@/hooks/use-team";
 import { useTestimonials } from "@/hooks/use-testimonials";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEditMode } from "@/contexts/EditModeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
