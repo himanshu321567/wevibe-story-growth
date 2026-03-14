@@ -14,6 +14,7 @@ import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useTeam } from "@/hooks/use-team";
 import { useTestimonials } from "@/hooks/use-testimonials";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEditMode } from "@/contexts/EditModeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -49,6 +50,7 @@ const Index = () => {
   const { data: team } = useTeam();
   const { data: dbTestimonials } = useTestimonials();
   const { isAdmin } = useAuth();
+  const { editMode } = useEditMode();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
@@ -114,7 +116,7 @@ const Index = () => {
   // Build team display: real members + empty placeholder cards for admin
   const displayTeamCards = () => {
     const cards = teamMembers.slice(0, 4);
-    const emptySlots = isAdmin ? Math.max(0, 3 - cards.length) : 0;
+    const emptySlots = editMode ? Math.max(0, 3 - cards.length) : 0;
     return { cards, emptySlots };
   };
 
@@ -148,19 +150,19 @@ const Index = () => {
               ✨ Storytelling & Digital Growth Agency
             </motion.div>
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05]">
-              {isAdmin ? (
+              {editMode ? (
                 <>
                   <InlineEditText
                     value={settings?.hero_title || "We Vibe Media"}
                     onSave={(v) => updateSiteSettings({ hero_title: v })}
-                    isAdmin={isAdmin}
+                    isAdmin={editMode}
                     className="text-5xl md:text-7xl lg:text-8xl font-bold"
                   />
                   {" — "}
                   <InlineEditText
                     value={settings?.hero_subtitle || "Stories that grow creators & brands"}
                     onSave={(v) => updateSiteSettings({ hero_subtitle: v })}
-                    isAdmin={isAdmin}
+                    isAdmin={editMode}
                     className="text-5xl md:text-7xl lg:text-8xl font-bold gradient-text"
                   />
                 </>
@@ -172,11 +174,11 @@ const Index = () => {
               )}
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              {isAdmin ? (
+              {editMode ? (
                 <InlineEditText
                   value={settings?.hero_description || "We craft content that resonates, engages, and drives real growth."}
                   onSave={(v) => updateSiteSettings({ hero_description: v })}
-                  isAdmin={isAdmin}
+                  isAdmin={editMode}
                   className="text-xl md:text-2xl text-muted-foreground"
                 />
               ) : (
@@ -248,7 +250,7 @@ const Index = () => {
                       <InlineImageUpload
                         currentUrl={founder.photo_url}
                         onUploaded={(url) => updateTeamMember(founder.id, { photo_url: url })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         folder="team"
                         overlayClassName="bottom-2 right-2"
                       >
@@ -273,14 +275,14 @@ const Index = () => {
                       <InlineEditText
                         value={founder.name}
                         onSave={(v) => updateTeamMember(founder.id, { name: v })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         as="h3"
                         className="text-3xl md:text-4xl font-bold"
                       />
                       <InlineEditText
                         value={founder.role}
                         onSave={(v) => updateTeamMember(founder.id, { role: v })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         as="p"
                         className="text-muted-foreground text-lg"
                       />
@@ -298,7 +300,7 @@ const Index = () => {
                       </div>
                       <h3 className="text-2xl font-bold text-muted-foreground/60">Your Name Here</h3>
                       <p className="text-sm text-muted-foreground/40">
-                        {isAdmin ? "Go to Admin Panel → Team → Add member with 'Founder' toggled on" : "Coming soon"}
+                        {editMode ? "Go to Admin Panel → Team → Add member with 'Founder' toggled on" : "Coming soon"}
                       </p>
                     </div>
                   </div>
@@ -367,7 +369,7 @@ const Index = () => {
                     <InlineImageUpload
                       currentUrl={member.photo_url}
                       onUploaded={(url) => updateTeamMember(member.id, { photo_url: url })}
-                      isAdmin={isAdmin}
+                      isAdmin={editMode}
                       folder="team"
                       className="mx-auto w-20 h-20"
                       overlayClassName="bottom-0 right-0"
@@ -387,14 +389,14 @@ const Index = () => {
                       <InlineEditText
                         value={member.name}
                         onSave={(v) => updateTeamMember(member.id, { name: v })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         as="h3"
                         className="font-semibold"
                       />
                       <InlineEditText
                         value={member.role}
                         onSave={(v) => updateTeamMember(member.id, { role: v })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         as="p"
                         className="text-xs text-muted-foreground"
                       />
@@ -427,7 +429,7 @@ const Index = () => {
             ))}
 
             {/* If no team at all and not admin, show ghost placeholders */}
-            {!isAdmin && teamCards.length === 0 && Array.from({ length: 3 }).map((_, i) => (
+            {!editMode && teamCards.length === 0 && Array.from({ length: 3 }).map((_, i) => (
               <AnimatedSection key={`ghost-${i}`} delay={i * 0.1}>
                 <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/30 opacity-30">
                   <div className="w-20 h-20 rounded-full mx-auto bg-muted/20 flex items-center justify-center">

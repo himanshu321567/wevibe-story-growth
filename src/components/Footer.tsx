@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 
 export const Footer = () => {
@@ -7,12 +7,13 @@ export const Footer = () => {
 
   const socialLinks = [
     { icon: Facebook, url: settings?.twitter_url || "#", label: "Facebook" },
+    { icon: Twitter, url: "#", label: "Twitter / X" },
     { icon: Instagram, url: settings?.instagram_url || "#", label: "Instagram" },
     { icon: Linkedin, url: settings?.linkedin_url || "#", label: "LinkedIn" },
   ];
 
   return (
-    <footer className="border-t border-border py-16 bg-card relative">
+    <footer className="border-t border-border/50 py-16 bg-card/50 backdrop-blur-sm relative">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           <div className="space-y-4">
@@ -29,14 +30,14 @@ export const Footer = () => {
             <p className="text-muted-foreground text-sm leading-relaxed">
               Storytelling & Digital Growth Agency helping creators and brands scale.
             </p>
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-2.5 pt-2">
               {socialLinks.map(({ icon: Icon, url, label }) => (
                 <a
                   key={label}
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                  className="w-9 h-9 rounded-xl glass flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary/50 transition-all duration-300"
                   aria-label={label}
                 >
                   <Icon className="w-4 h-4" />
@@ -77,7 +78,7 @@ export const Footer = () => {
             </div>
           </div>
         </div>
-        <div className="border-t border-border pt-8 text-center">
+        <div className="border-t border-border/50 pt-8 text-center">
           <p className="text-muted-foreground text-sm">
             © 2026 We Vibe Media. All rights reserved.
           </p>
