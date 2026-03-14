@@ -429,7 +429,7 @@ const Index = () => {
             ))}
 
             {/* If no team at all and not admin, show ghost placeholders */}
-            {!isAdmin && teamCards.length === 0 && Array.from({ length: 3 }).map((_, i) => (
+            {!editMode && teamCards.length === 0 && Array.from({ length: 3 }).map((_, i) => (
               <AnimatedSection key={`ghost-${i}`} delay={i * 0.1}>
                 <div className="glass rounded-2xl p-6 text-center space-y-4 border border-border/30 opacity-30">
                   <div className="w-20 h-20 rounded-full mx-auto bg-muted/20 flex items-center justify-center">
