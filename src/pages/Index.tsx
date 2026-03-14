@@ -396,7 +396,7 @@ const Index = () => {
                       <InlineEditText
                         value={member.role}
                         onSave={(v) => updateTeamMember(member.id, { role: v })}
-                        isAdmin={isAdmin}
+                        isAdmin={editMode}
                         as="p"
                         className="text-xs text-muted-foreground"
                       />
