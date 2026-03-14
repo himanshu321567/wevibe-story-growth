@@ -155,7 +155,7 @@ const Index = () => {
                   <InlineEditText
                     value={settings?.hero_title || "We Vibe Media"}
                     onSave={(v) => updateSiteSettings({ hero_title: v })}
-                    isAdmin={isAdmin}
+                    isAdmin={editMode}
                     className="text-5xl md:text-7xl lg:text-8xl font-bold"
                   />
                   {" — "}
