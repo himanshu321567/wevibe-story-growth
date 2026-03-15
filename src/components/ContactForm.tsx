@@ -36,6 +36,11 @@ export const ContactForm = () => {
 
       if (error) throw error;
 
+      // Fire-and-forget email notification
+      supabase.functions.invoke("send-contact-email", {
+        body: { name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim() },
+      }).catch(console.error);
+
       toast({ title: "Message sent!", description: "We'll get back to you soon." });
       setName("");
       setEmail("");

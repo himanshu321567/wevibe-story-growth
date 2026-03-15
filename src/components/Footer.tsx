@@ -6,8 +6,8 @@ export const Footer = () => {
   const { data: settings } = useSiteSettings();
 
   const socialLinks = [
-    { icon: Facebook, url: settings?.twitter_url || "#", label: "Facebook" },
-    { icon: Twitter, url: "#", label: "Twitter / X" },
+    { icon: Facebook, url: (settings as any)?.facebook_url || "#", label: "Facebook" },
+    { icon: Twitter, url: settings?.twitter_url || "#", label: "Twitter / X" },
     { icon: Instagram, url: settings?.instagram_url || "#", label: "Instagram" },
     { icon: Linkedin, url: settings?.linkedin_url || "#", label: "LinkedIn" },
   ];
