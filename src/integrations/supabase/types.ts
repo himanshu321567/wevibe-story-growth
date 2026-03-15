@@ -181,6 +181,7 @@ export type Database = {
           about_text: string | null
           created_at: string
           email: string | null
+          facebook_url: string | null
           favicon_url: string | null
           hero_description: string | null
           hero_subtitle: string | null
@@ -199,6 +200,7 @@ export type Database = {
           about_text?: string | null
           created_at?: string
           email?: string | null
+          facebook_url?: string | null
           favicon_url?: string | null
           hero_description?: string | null
           hero_subtitle?: string | null
@@ -217,6 +219,7 @@ export type Database = {
           about_text?: string | null
           created_at?: string
           email?: string | null
+          facebook_url?: string | null
           favicon_url?: string | null
           hero_description?: string | null
           hero_subtitle?: string | null
