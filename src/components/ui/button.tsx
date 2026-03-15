@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-muted hover:text-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-muted hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-gradient-primary text-primary-foreground hover:shadow-glow transition-all duration-300 font-semibold",
-        gradient: "bg-gradient-hero text-primary-foreground hover:shadow-glow transition-all duration-300",
+        default: "bg-primary text-primary-foreground hover:bg-primary/85 shadow-primary transition-all duration-300",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors duration-300",
+        outline: "border border-input bg-background hover:bg-muted hover:text-foreground transition-all duration-300",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors duration-300",
+        ghost: "hover:bg-muted hover:text-foreground transition-colors duration-300",
+        link: "text-primary underline-offset-4 hover:underline transition-colors duration-300",
+        hero: "bg-gradient-primary text-primary-foreground hover:shadow-glow hover:brightness-110 transition-all duration-300 font-semibold",
+        gradient: "bg-gradient-hero text-primary-foreground hover:shadow-glow hover:brightness-110 transition-all duration-300",
       },
       size: {
         default: "h-10 px-4 py-2",
