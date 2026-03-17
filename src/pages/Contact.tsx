@@ -66,7 +66,7 @@ const Contact = () => {
                       <MapPin className="w-5 h-5 text-primary" />
                     </div>
                     <h3 className="font-semibold">Location</h3>
-                    <p className="text-sm text-muted-foreground">{settings?.location || "Mumbai, India"}</p>
+                    <p className="text-sm text-muted-foreground">{settings?.location || "Chandigarh, India"}</p>
                   </div>
                 </Card3D>
               </AnimatedSection>

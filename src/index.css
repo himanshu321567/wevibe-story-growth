@@ -6,51 +6,52 @@
 
 @layer base {
   :root {
-    /* Light Slate Gray background — #F1F5F9 */
-    --background: 210 40% 96%;
-    /* Deep Charcoal / Midnight Blue — #1E293B */
-    --foreground: 215 28% 17%;
+    /* Deep Slate Blue background — #0f172a */
+    --background: 222 47% 11%;
+    /* Light Pearl Gray text — #f1f5f9 */
+    --foreground: 210 40% 96%;
 
-    /* Glass-white cards */
-    --card: 0 0% 100%;
-    --card-foreground: 215 28% 17%;
+    /* Dark glass cards */
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 215 28% 17%;
+    --popover: 217 33% 17%;
+    --popover-foreground: 210 40% 96%;
 
-    /* Electric Indigo — #6366F1 */
-    --primary: 239 84% 67%;
+    /* Indigo Blue — #4f46e5 */
+    --primary: 244 76% 59%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 245 82% 73%;
+    --primary-glow: 239 84% 67%;
 
-    /* Soft Lavender Gray tones */
-    --secondary: 215 20% 92%;
-    --secondary-foreground: 215 28% 17%;
-
-    --muted: 215 20% 94%;
-    /* Soft Lavender Gray — #94A3B8 */
-    --muted-foreground: 215 16% 47%;
-
-    --accent: 239 84% 67%;
+    /* Electric Blue accent — #3b82f6 */
+    --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
+
+    /* Dark secondary tones */
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 96%;
+
+    --muted: 217 33% 20%;
+    /* Soft Lavender Gray — #94a3b8 */
+    --muted-foreground: 215 16% 65%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Soft Lavender Gray borders — #94A3B8 at ~85% lightness */
-    --border: 215 20% 88%;
-    --input: 215 20% 88%;
-    --ring: 239 84% 67%;
+    /* Slate borders — #334155 */
+    --border: 217 33% 27%;
+    --input: 217 33% 27%;
+    --ring: 244 76% 59%;
 
     --radius: 0.75rem;
 
-    --gradient-primary: linear-gradient(135deg, hsl(239 84% 67%) 0%, hsl(245 82% 60%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(239 84% 67%) 0%, hsl(260 70% 58%) 50%, hsl(180 60% 50%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(210 40% 96%) 0%, hsl(215 25% 93%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(244 76% 59%) 0%, hsl(239 84% 67%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(244 76% 59%) 0%, hsl(260 70% 58%) 50%, hsl(217 91% 60%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(222 47% 11%) 0%, hsl(217 33% 14%) 100%);
 
-    --shadow-primary: 0 4px 24px -4px hsl(239 84% 67% / 0.3);
-    --shadow-glow: 0 0 48px hsl(239 84% 67% / 0.2);
-    --shadow-card: 0 1px 3px hsl(215 28% 17% / 0.03), 0 8px 24px hsl(215 28% 17% / 0.05);
+    --shadow-primary: 0 4px 24px -4px hsl(244 76% 59% / 0.4);
+    --shadow-glow: 0 0 48px hsl(244 76% 59% / 0.25);
+    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.2), 0 8px 24px hsl(0 0% 0% / 0.15);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -78,21 +79,21 @@
 }
 
 @layer components {
-  /* Glassmorphism — semi-transparent white, subtle border, blur */
+  /* Glassmorphism — dark frosted glass */
   .glass {
-    background: hsla(0, 0%, 100%, 0.5);
+    background: hsla(217, 33%, 17%, 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid hsla(0, 0%, 100%, 0.6);
-    box-shadow: 0 4px 24px hsl(215 28% 17% / 0.04), inset 0 1px 0 hsla(0, 0%, 100%, 0.7);
+    border: 1px solid hsla(215, 16%, 65%, 0.12);
+    box-shadow: 0 4px 24px hsl(0 0% 0% / 0.15), inset 0 1px 0 hsla(215, 16%, 65%, 0.08);
   }
 
   .glass-strong {
-    background: hsla(0, 0%, 100%, 0.72);
+    background: hsla(217, 33%, 17%, 0.75);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid hsla(0, 0%, 100%, 0.7);
-    box-shadow: 0 4px 32px hsl(215 28% 17% / 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.8);
+    border: 1px solid hsla(215, 16%, 65%, 0.15);
+    box-shadow: 0 4px 32px hsl(0 0% 0% / 0.2), inset 0 1px 0 hsla(215, 16%, 65%, 0.1);
   }
 
   .gradient-text {
@@ -115,7 +116,7 @@
   }
 
   .glow-border:hover::before {
-    opacity: 0.12;
+    opacity: 0.15;
   }
 }
 
@@ -130,14 +131,14 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(215 20% 94%);
+  background: hsl(222 47% 11%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(215 20% 80%);
+  background: hsl(217 33% 27%);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(239 84% 67%);
+  background: hsl(244 76% 59%);
 }
