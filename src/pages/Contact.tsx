@@ -55,7 +55,7 @@ const Contact = () => {
                       <Phone className="w-5 h-5 text-primary" />
                     </div>
                     <h3 className="font-semibold">Call Us</h3>
-                    <p className="text-sm text-muted-foreground">{settings?.phone || "+91 98765 43210"}</p>
+                    <p className="text-sm text-muted-foreground">{settings?.phone || "+91 9780238161"}</p>
                   </div>
                 </Card3D>
               </AnimatedSection>
@@ -66,7 +66,7 @@ const Contact = () => {
                       <MapPin className="w-5 h-5 text-primary" />
                     </div>
                     <h3 className="font-semibold">Location</h3>
-                    <p className="text-sm text-muted-foreground">{settings?.location || "Mumbai, India"}</p>
+                    <p className="text-sm text-muted-foreground">{settings?.location || "Chandigarh, India"}</p>
                   </div>
                 </Card3D>
               </AnimatedSection>
