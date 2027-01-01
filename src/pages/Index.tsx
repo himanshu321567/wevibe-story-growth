@@ -8,8 +8,9 @@ import { ClientMarquee } from "@/components/ClientMarquee";
 import { InlineEditText } from "@/components/InlineEditText";
 import { InlineImageUpload } from "@/components/InlineImageUpload";
 import { Link } from "react-router-dom";
-import { ArrowRight, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown, Quote, Plus, User } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, TrendingUp, Mic, Video, Camera, Star, ChevronLeft, ChevronRight, Crown, Quote, Plus, User } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useTeam } from "@/hooks/use-team";
 import { useTestimonials } from "@/hooks/use-testimonials";
@@ -29,6 +30,30 @@ const services = [
   { title: "Podcast Production", description: "End-to-end podcast support with professional quality.", icon: Mic, image: podcastStudio },
   { title: "Music Videos", description: "Cinematic shoots with visual storytelling.", icon: Video, image: musicVideo },
   { title: "Events & Shoots", description: "Coverage that captures energy and engagement.", icon: Camera, image: eventsShoot },
+];
+
+const insightPreviews = [
+  {
+    id: "preview-growth-led-content",
+    title: "The Science of Growth-Led Content",
+    excerpt: "A thoughtful strategy turns content into a growth engine—connecting audience retention with meaningful business results.",
+    cover_image_url: growthContent,
+    slug: null,
+  },
+  {
+    id: "preview-podcast-production",
+    title: "Why Every Brand Needs a Podcast in 2026",
+    excerpt: "Long-form audio and video give brands room to build trust, with professional production and smart distribution doing the heavy lifting.",
+    cover_image_url: podcastStudio,
+    slug: null,
+  },
+  {
+    id: "preview-cinematic-impact",
+    title: "Cinematic Impact: Music Videos and Live Events",
+    excerpt: "High-end visuals and honest event coverage turn fleeting moments into stories audiences can feel and remember.",
+    cover_image_url: musicVideo,
+    slug: null,
+  },
 ];
 
 const placeholderTestimonials = [
@@ -51,9 +76,26 @@ const Index = () => {
   const { data: dbTestimonials } = useTestimonials();
   const { isAdmin } = useAuth();
   const { editMode } = useEditMode();
+  const canEdit = isAdmin && editMode;
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [portfolioPreview, setPortfolioPreview] = useState<any[]>([]);
+  const { data: insightPosts = [], isLoading: isLoadingInsights } = useQuery({
+    queryKey: ["homepage-insights"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("id, title, excerpt, cover_image_url, slug, created_at")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(3);
+
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  const displayedInsights = insightPosts.length > 0 ? insightPosts : insightPreviews;
+  const showingInsightPreviews = insightPosts.length === 0;
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 200]);
@@ -111,6 +153,13 @@ const Index = () => {
       if (error) throw error;
     }
     queryClient.invalidateQueries({ queryKey: ["site-settings"] });
+  };
+
+  const updateInsightPost = async (id: string, field: "title" | "excerpt" | "cover_image_url", value: string) => {
+    const { error } = await supabase.from("blog_posts").update({ [field]: value }).eq("id", id);
+    if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ["homepage-insights"] });
+    queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
   };
 
   // Build team display: real members + empty placeholder cards for admin
@@ -495,6 +544,107 @@ const Index = () => {
           </div>
         </section>
       )}
+
+      {/* Insights Preview */}
+      <>
+        <section className="py-24 relative overflow-hidden">
+          <FloatingElements />
+          <div className="container mx-auto px-4 relative z-10">
+            <AnimatedSection className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+              <div className="space-y-4 max-w-2xl">
+                <div className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary border border-primary/20">
+                  <BookOpen className="w-4 h-4" /> Insights & Stories
+                </div>
+                <h2 className="text-4xl md:text-5xl font-bold">
+                  Ideas that move <span className="gradient-text">brands forward</span>
+                </h2>
+                <p className="text-muted-foreground text-lg max-w-xl">
+                  Practical perspectives on growth, production, and the stories people remember.
+                </p>
+              </div>
+              <Link to="/blog" className="shrink-0">
+                <Button variant="outline" className="gap-2 border-primary/30 hover:border-primary/60">
+                  Explore all insights <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </AnimatedSection>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {isLoadingInsights && Array.from({ length: 3 }).map((_, index) => (
+                <div key={`insight-skeleton-${index}`} className="glass rounded-2xl overflow-hidden border border-border/50 animate-pulse">
+                  <div className="aspect-[16/10] bg-secondary/60" />
+                  <div className="p-6 space-y-4">
+                    <div className="h-3 w-24 rounded bg-secondary/70" />
+                    <div className="h-6 w-4/5 rounded bg-secondary/70" />
+                    <div className="h-4 w-full rounded bg-secondary/50" />
+                    <div className="h-4 w-2/3 rounded bg-secondary/50" />
+                  </div>
+                </div>
+              ))}
+
+              {!isLoadingInsights && displayedInsights.map((post, index) => (
+                <AnimatedSection key={post.id} delay={index * 0.1}>
+                  <Card3D className="h-full group">
+                    <article className="glass rounded-2xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
+                      <InlineImageUpload
+                        currentUrl={post.cover_image_url}
+                        onUploaded={(url) => updateInsightPost(post.id, "cover_image_url", url)}
+                        isAdmin={canEdit && !showingInsightPreviews}
+                        bucket="media"
+                        folder="blog"
+                        className="aspect-[16/10] overflow-hidden"
+                        overlayClassName="top-3 right-3"
+                      >
+                        {post.cover_image_url ? (
+                          <img src={post.cover_image_url} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-hero/20 bg-secondary flex items-center justify-center">
+                            <BookOpen className="w-10 h-10 text-primary/50" />
+                          </div>
+                        )}
+                      </InlineImageUpload>
+
+                      <div className="p-6 flex flex-col flex-1">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-3">
+                          {showingInsightPreviews ? "Featured insight" : "We Vibe Journal"}
+                        </p>
+                        <InlineEditText
+                          value={post.title}
+                          onSave={(value) => updateInsightPost(post.id, "title", value)}
+                          isAdmin={canEdit && !showingInsightPreviews}
+                          as="h3"
+                          className="text-xl font-bold leading-snug"
+                        />
+                        {(post.excerpt || (canEdit && !showingInsightPreviews)) && (
+                          <InlineEditText
+                            value={post.excerpt || ""}
+                            placeholder="Add a short summary"
+                            onSave={(value) => updateInsightPost(post.id, "excerpt", value)}
+                            isAdmin={canEdit && !showingInsightPreviews}
+                            as="p"
+                            className="text-sm text-muted-foreground mt-3 line-clamp-3"
+                          />
+                        )}
+                        <div className="mt-auto pt-6">
+                          {showingInsightPreviews ? (
+                            <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent transition-colors">
+                              Explore the journal <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </Link>
+                          ) : (
+                            <Link to={`/blog/${post.slug || post.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent transition-colors">
+                              Read article <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  </Card3D>
+                </AnimatedSection>
+              ))}
+            </div>
+          </div>
+        </section>
+      </>
 
       {/* Testimonials - What People Say */}
       <section className="py-24 relative overflow-hidden">
